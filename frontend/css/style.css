@@ -1,0 +1,604 @@
+/* ============================================================
+   Wander Frequency — shared styles
+   Palette pulled from the sketches: warm wood browns, gold
+   handwriting, light sky behind the globe, blue station card.
+   ============================================================ */
+
+:root {
+  --wood: #6e400b;
+  --wood-light: #8a5a22;
+  --wood-dark: #4d2c07;
+  --cover-ink: #2a1606;
+  --gold: #d8981e;
+  --gold-soft: #f0c35a;
+  --cream: #fde7b8;
+  --sky: #cfe9f7;
+  --sky-glow: radial-gradient(circle at 50% 46%, #f5fcff 0%, #d9effa 42%, #a4d1ec 100%);
+  --ocean: #1f62a0;
+  --land: #2f8a24;
+  --border: rgba(16, 60, 10, 0.22);
+  --atmosphere: #ffffff;
+  --hint-bg: rgba(77, 44, 7, 0.82);
+  --hint-text: #fde7b8;
+  --card: #4f9de0;
+  --card-edge: #111111;
+  --card-text: #0b0b0b;
+  --btn-bg: #111111;
+  --btn-text: #ffffff;
+  --stars: none;
+  --shadow: 0 6px 18px rgba(30, 15, 0, 0.35);
+  --hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --marker: "Permanent Marker", "Patrick Hand", cursive;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --wood: #3b2206;
+    --wood-light: #52320e;
+    --wood-dark: #24140a;
+    --cover-ink: #f0c35a;
+    --sky: #0e1824;
+    --sky-glow: radial-gradient(circle at 50% 46%, #1b2e47 0%, #0e1824 62%);
+    --ocean: #123a5c;
+    --land: #2f6b1f;
+    --border: rgba(0, 0, 0, 0.28);
+    --atmosphere: #4c7fb8;
+    --hint-bg: rgba(0, 0, 0, 0.55);
+    --hint-text: #ffffff;
+    --card: #1e4470;
+    --card-edge: #05080c;
+    --card-text: #eef4fb;
+    --btn-bg: #f0c35a;
+    --btn-text: #241204;
+    --stars:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff9, transparent),
+      radial-gradient(1px 1px at 32% 72%, #fff8, transparent),
+      radial-gradient(1.5px 1.5px at 58% 12%, #fffa, transparent),
+      radial-gradient(1px 1px at 76% 44%, #fff7, transparent),
+      radial-gradient(1.5px 1.5px at 88% 82%, #fff9, transparent),
+      radial-gradient(1px 1px at 22% 90%, #fff6, transparent),
+      radial-gradient(1px 1px at 66% 64%, #fff7, transparent),
+      radial-gradient(1.5px 1.5px at 44% 38%, #fff5, transparent);
+  }
+}
+:root[data-theme="dark"] {
+  --wood: #3b2206;
+  --wood-light: #52320e;
+  --wood-dark: #24140a;
+  --cover-ink: #f0c35a;
+  --sky: #0e1824;
+  --sky-glow: radial-gradient(circle at 50% 46%, #1b2e47 0%, #0e1824 62%);
+  --ocean: #123a5c;
+  --land: #2f6b1f;
+  --border: rgba(0, 0, 0, 0.28);
+  --atmosphere: #4c7fb8;
+  --hint-bg: rgba(0, 0, 0, 0.55);
+  --hint-text: #ffffff;
+  --card: #1e4470;
+  --card-edge: #05080c;
+  --card-text: #eef4fb;
+  --btn-bg: #f0c35a;
+  --btn-text: #241204;
+  --stars:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff9, transparent),
+    radial-gradient(1px 1px at 32% 72%, #fff8, transparent),
+    radial-gradient(1.5px 1.5px at 58% 12%, #fffa, transparent),
+    radial-gradient(1px 1px at 76% 44%, #fff7, transparent),
+    radial-gradient(1.5px 1.5px at 88% 82%, #fff9, transparent),
+    radial-gradient(1px 1px at 22% 90%, #fff6, transparent),
+    radial-gradient(1px 1px at 66% 64%, #fff7, transparent),
+    radial-gradient(1.5px 1.5px at 44% 38%, #fff5, transparent);
+}
+
+/* Theme switch animation: the new theme spreads out in a circle from the
+   sun/moon toggle (View Transitions API; browsers without it just switch). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0)); }
+  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0)); }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: var(--hand);
+  background: var(--wood);
+  color: var(--cream);
+  min-height: 100vh;
+}
+
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: var(--wood);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  position: relative;
+  z-index: 20;
+}
+.brand {
+  font-family: var(--marker);
+  font-size: 22px;
+  color: var(--gold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav { display: flex; gap: 4px; }
+.nav a {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 20px;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); }
+
+.user { margin-left: auto; position: relative; }
+.user-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 26px;
+  padding: 4px 8px;
+  border-radius: 10px;
+}
+.user-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.user-btn svg { width: 30px; height: 30px; fill: #fff; }
+
+/* ---------- User menu (sketch 3) ---------- */
+.user-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(320px, calc(100vw - 32px));
+  background: var(--wood);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: var(--shadow);
+}
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: none;
+  border: 0;
+  color: var(--gold);
+  font-size: 26px;
+  text-align: left;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.menu-item:hover { background: rgba(255, 255, 255, 0.08); }
+.menu-item svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-item svg .solid { fill: var(--gold); stroke: none; }
+.menu-item.appearance { cursor: default; }
+.menu-item.appearance:hover { background: none; }
+.theme-switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+}
+.theme-switch button {
+  display: flex;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+.theme-switch button svg { width: 22px; height: 22px; }
+.theme-switch button:hover { background: rgba(255, 255, 255, 0.1); }
+.theme-switch button[aria-pressed="true"] { background: var(--gold); }
+.theme-switch button[aria-pressed="true"] svg { stroke: var(--wood-dark); }
+.menu-item.logout { border-top: 1px solid rgba(216, 152, 30, 0.35); margin-top: 4px; padding-top: 10px; }
+
+/* ---------- Globe page layout (sketch 1) ---------- */
+.globe-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 38%) 1fr;
+  height: calc(100vh - 64px);
+}
+
+.wood-texture {
+  background:
+    radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.08), transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.25), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 7px),
+    linear-gradient(135deg, var(--wood-light), var(--wood) 55%, var(--wood-light));
+}
+
+.passport-cover {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 40px 32px;
+  text-decoration: none;
+  color: var(--cover-ink);
+  box-shadow: inset -12px 0 20px rgba(0, 0, 0, 0.35);
+  background:
+    radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.08), transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.25), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 7px),
+    linear-gradient(135deg, var(--wood-light), var(--wood) 55%, var(--wood-light));
+}
+.cover-title {
+  font-family: var(--marker);
+  font-size: clamp(44px, 6.5vw, 108px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transition: transform 0.2s;
+}
+.cover-count { font-size: 22px; opacity: 0.85; }
+.cover-hint { margin-top: auto; font-size: 22px; color: var(--gold); }
+.passport-cover:hover .cover-title { transform: translateX(4px); }
+
+.map-area { position: relative; background: var(--sky); overflow: hidden; }
+#map { position: absolute; inset: 0; background-color: var(--sky); background-image: var(--stars), var(--sky-glow); }
+.map-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  background: var(--hint-bg);
+  color: var(--hint-text);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 18px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---------- Station card ("LOCATION" box in sketch 1) ---------- */
+.station-card {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 300px;
+  background: var(--card-edge);
+  border-radius: 10px;
+  padding: 0 8px 8px;
+  box-shadow: var(--shadow);
+  z-index: 5;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  color: #fff;
+  font-family: var(--marker);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.card-head #cardLocation { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  background: #8a1a1a;
+}
+.live-dot.on { background: #e02424; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 36, 36, 0.6); }
+  50% { box-shadow: 0 0 0 6px rgba(224, 36, 36, 0); }
+}
+.card-close {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  padding: 0 4px;
+}
+.card-body {
+  background: var(--card);
+  color: var(--card-text);
+  border-radius: 4px;
+  padding: 12px 14px;
+}
+.station-num, .station-name { margin: 0; font-size: 24px; line-height: 1.1; }
+.station-meta { margin: 4px 0 0; font-size: 17px; opacity: 0.8; }
+.wave { display: block; width: 100%; height: 70px; margin: 8px 0; }
+.card-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.play-btn {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 18px;
+}
+.play-btn:hover { filter: brightness(1.15); }
+.ghost-btn {
+  background: transparent;
+  color: inherit;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 18px;
+}
+.ghost-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.ghost-btn:disabled { opacity: 0.35; cursor: default; }
+
+.stamp-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.stamp-progress-text { flex: 1; }
+.stamp-progress-text p { margin: 0 0 4px; font-size: 16px; }
+.bar { height: 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--gold-soft); transition: width 0.25s linear; }
+
+.mini-stamp { position: relative; width: 58px; height: 58px; flex: none; }
+.mini-stamp .stamp-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+}
+.mini-stamp.locked .stamp-wrap { filter: grayscale(1) opacity(0.45); }
+.mini-stamp.pop .stamp-wrap { animation: pop 0.6s ease-out; }
+@keyframes pop {
+  0% { transform: translate(-50%, -50%) scale(0.3); }
+  45% { transform: translate(-50%, -50%) scale(0.45) rotate(-8deg); }
+  100% { transform: translate(-50%, -50%) scale(0.3); }
+}
+
+/* ---------- Stamps (sketch 2) ---------- */
+.stamp-wrap { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+
+.stamp .face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink, #111);
+  font-size: 23px;
+  line-height: 1.05;
+}
+.stamp .label { position: relative; z-index: 1; display: flex; flex-direction: column; }
+
+/* Round, soft-edged (Tokyo) */
+.stamp.circle .face {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 2px solid #f4ebe8;
+  background: radial-gradient(circle, var(--c) 30%, color-mix(in srgb, var(--c) 55%, #fff) 62%, #fff 74%);
+}
+
+/* Perforated postage stamp (Kyushu, Berlin) */
+.stamp.perf {
+  padding: 9px;
+  background: #fff;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle 5px at center, #0000 95%, #000) -7px -7px / 14px 14px;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle 5px at center, #0000 95%, #000) -7px -7px / 14px 14px;
+}
+.stamp.perf .face { width: 150px; min-height: 120px; padding: 10px; background-color: var(--c); }
+
+.stamp.perf.pat-blossom .face {
+  min-height: 160px;
+  align-items: flex-end;
+  padding-bottom: 14px;
+  background-image:
+    radial-gradient(circle at 18% 16%, #d9708f 0 5px, transparent 6px),
+    radial-gradient(circle at 80% 20%, #d9708f 0 5px, transparent 6px),
+    radial-gradient(circle at 46% 38%, #d9708f 0 5px, transparent 6px),
+    radial-gradient(circle at 15% 70%, #d9708f 0 5px, transparent 6px),
+    radial-gradient(circle at 84% 64%, #d9708f 0 5px, transparent 6px);
+}
+.stamp.perf.pat-band .face {
+  width: 210px;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  background: #fff;
+}
+.stamp.perf.pat-band .label { flex-direction: row; gap: 4px; justify-content: flex-start; font-size: 28px; }
+.stamp.perf.pat-band .face::after {
+  content: "";
+  height: 30px;
+  border-radius: 6px;
+  background: var(--c);
+}
+
+/* Oval with a scribbled blob (Juneau) */
+.stamp.oval .face {
+  width: 184px;
+  height: 112px;
+  border-radius: 50%;
+  background: #fff;
+}
+.stamp.oval .face::before {
+  content: "";
+  position: absolute;
+  inset: 12px 16px;
+  background: var(--c);
+  border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+}
+
+/* Tall oval with a leaf/lens (Cancún) */
+.stamp.tall .face {
+  width: 86px;
+  height: 172px;
+  border-radius: 50%;
+  background: #fff;
+}
+.stamp.tall .face::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  bottom: 12px;
+  width: 24px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--c);
+}
+.stamp.tall .face::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--c);
+}
+.stamp.tall .label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 19px;
+  flex-direction: row;
+  gap: 2px;
+}
+
+/* ---------- Passport page ---------- */
+.passport-main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+.passport-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.passport-head h1 { font-family: var(--marker); font-weight: normal; color: var(--gold); font-size: 40px; margin: 0; }
+.passport-head p { margin: 4px 0 0; font-size: 20px; }
+
+.tabs { display: flex; gap: 6px; }
+.tab {
+  background: transparent;
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-size: 19px;
+}
+.tab[aria-pressed="true"] { background: var(--gold); color: var(--wood-dark); }
+
+.book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(255, 255, 255, 0.07), transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(255, 255, 255, 0.05), transparent 55%),
+    linear-gradient(135deg, var(--wood-light), var(--wood) 50%, var(--wood-light));
+}
+.book::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 48px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.3), transparent);
+  pointer-events: none;
+}
+.book[hidden] { display: none; }
+.page { position: relative; min-height: 600px; }
+
+.page .stamp-wrap {
+  position: absolute;
+  transform-origin: top left;
+  transform: scale(calc(var(--s, 1) * var(--h, 1))) rotate(var(--rot, 0deg));
+  transition: transform 0.15s;
+}
+.page .stamp-wrap:hover { --h: 1.06; z-index: 2; }
+
+.empty { text-align: center; font-size: 22px; padding: 60px 16px; }
+.empty a { color: var(--gold-soft); }
+
+.passport-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 19px;
+}
+.pager { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  background: #241204;
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 20px;
+  box-shadow: var(--shadow);
+  z-index: 100;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+  .brand { font-size: 17px; }
+  .nav a { font-size: 17px; padding: 4px 8px; }
+  .user-btn span { display: none; }
+
+  .globe-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .passport-cover { flex-direction: row; align-items: center; gap: 12px; padding: 12px 16px; box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.3); }
+  .cover-title { font-size: 32px; }
+  .cover-count { font-size: 17px; }
+  .cover-hint { margin: 0 0 0 auto; font-size: 18px; }
+
+  .station-card { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; }
+  .map-hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 32px); }
+
+  .book { grid-template-columns: 1fr; }
+  .book::before { display: none; }
+  .page { min-height: 470px; --s: 0.68; }
+  .page-right { border-top: 2px dashed rgba(0, 0, 0, 0.25); }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wander Frequency</title>
+  <script>try{var t=localStorage.getItem('wf_theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="globe-page">
+
+  <header class="topbar">
+    <a class="brand" href="index.html">Wander Frequency</a>
+    <nav class="nav">
+      <a href="index.html" aria-current="page">Globe</a>
+      <a href="passport.html">Passport</a>
+    </nav>
+    <div class="user">
+      <button id="userBtn" class="user-btn" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21.5c0-5 3.8-8 8.5-8s8.5 3 8.5 8z"/></svg>
+        <span>User</span>
+      </button>
+      <div id="userMenu" class="user-menu" hidden></div>
+    </div>
+  </header>
+
+  <main class="globe-layout">
+    <a class="passport-cover" href="passport.html" aria-label="Open your passport">
+      <span class="cover-title">PASSPORT</span>
+      <span class="cover-count" id="coverCount"></span>
+      <span class="cover-hint">Open &rarr;</span>
+    </a>
+
+    <section class="map-area">
+      <div id="map" aria-label="Globe of radio stations"></div>
+      <p class="map-hint" id="mapHint">Spin the globe and click anywhere to tune in</p>
+
+      <aside id="stationCard" class="station-card" hidden aria-live="polite">
+        <div class="card-head">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="cardLocation">LOCATION</span>
+          <button class="card-close" id="cardClose" aria-label="Close station card">&times;</button>
+        </div>
+        <div class="card-body">
+          <p class="station-num" id="cardNum">Station #</p>
+          <p class="station-name" id="cardName">Station name</p>
+          <p class="station-meta" id="cardMeta"></p>
+          <canvas id="wave" class="wave" aria-hidden="true"></canvas>
+          <div class="card-controls">
+            <button id="playBtn" class="play-btn">&#9654; Play</button>
+            <button id="nextBtn" class="ghost-btn">Next station</button>
+          </div>
+          <div class="stamp-progress">
+            <div class="mini-stamp" id="miniStamp" aria-hidden="true"></div>
+            <div class="stamp-progress-text">
+              <p id="stampText">Listen for 30s to earn this stamp</p>
+              <div class="bar"><div class="bar-fill" id="stampBar"></div></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/globe.js"></script>
+</body>
+</html>
