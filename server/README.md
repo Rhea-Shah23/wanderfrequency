@@ -18,6 +18,31 @@ python3 -m venv .venv
 - `app/models.py` – `Station`, `User`, `Stamp`
 - `scripts/radio_browser_spike.py` – data-quality spike (below)
 
+## Testing
+
+Run from `server/` after the setup above (pytest is already in
+`requirements.txt`):
+
+```
+.venv/bin/python -m pytest          # whole suite
+.venv/bin/python -m pytest -v tests/test_radio_browser_spike.py
+```
+
+| File | Covers |
+| --- | --- |
+| `tests/test_health.py` | `GET /api/health` |
+| `tests/test_models.py` | Model defaults, unique user email, one stamp per user/kind/value |
+| `tests/test_radio_browser_spike.py` | "Usable station" filters (coordinates, genre tags, HTTPS stream), paging, retries |
+
+Conventions: build sample rows with a `make_*(**overrides)` helper, use an
+in-memory SQLite engine (`sqlite://`) for database tests so
+`wanderfrequency.db` is never touched, and fake `httpx` calls instead of
+hitting Radio Browser. The suite needs no network access.
+
+Not covered yet, because the code does not exist: the nightly import, stream
+health checks, recommendations, and stamp-awarding logic. Browser checks for
+the frontend are also still to come.
+
 ## Radio Browser spike (2026-10-31)
 
 Usable = has coordinates, at least one genre tag, and an HTTPS stream.
