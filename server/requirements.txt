@@ -1,5 +1,13 @@
-fastapi==0.162.0
-uvicorn[standard]==0.54.0
-sqlalchemy==2.1.6
-httpx==0.28.1
+# Wander Frequency server dependencies.
+# Requires Python 3.12+ (developed on 3.14). Install into a virtual environment:
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+
+# --- App ---
+fastapi==0.162.0            # web framework / API routes
+uvicorn[standard]==0.54.0   # local dev server (uvicorn app.main:app --reload)
+sqlalchemy==2.1.6           # ORM for Station / User / Stamp (SQLite, built into Python)
+httpx==0.28.1               # HTTP client for Radio Browser; also used by FastAPI's TestClient
+
+# --- Testing ---
 pytest==9.2.0

@@ -4,11 +4,15 @@ FastAPI backend.
 
 ## Setup
 
+Requires Python 3.12+. All commands run from `server/`. See the
+[top-level README](../README.md#running-locally) for Windows commands and
+troubleshooting.
+
 ```
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest
-.venv/bin/uvicorn app.main:app --reload   # GET /api/health
+.venv/bin/python -m pytest                 # run tests
+.venv/bin/uvicorn app.main:app --reload    # http://127.0.0.1:8000/api/health
 ```
 
 ## Layout
@@ -38,6 +42,11 @@ Conventions: build sample rows with a `make_*(**overrides)` helper, use an
 in-memory SQLite engine (`sqlite://`) for database tests so
 `wanderfrequency.db` is never touched, and fake `httpx` calls instead of
 hitting Radio Browser. The suite needs no network access.
+
+CI: [`.github/workflows/tests.yml`](../.github/workflows/tests.yml) runs this
+suite on Python 3.12 and 3.14 for every pull request, whatever branch it
+targets, and on pushes to `main`. It also fails if a test leaves a `.db` file
+in `server/`.
 
 Not covered yet, because the code does not exist: the nightly import, stream
 health checks, recommendations, and stamp-awarding logic. Browser checks for
