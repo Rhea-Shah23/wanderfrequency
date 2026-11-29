@@ -76,8 +76,8 @@ def get_station_points(db: DB) -> StationsResponse:
                 name=s.name,
                 latitude=s.latitude,
                 longitude=s.longitude,
-                country=s.country,
-                genres=s.genres,
+                country=s.country or "",
+                genres=s.genres or [],
             )
             for s in rows
         ]

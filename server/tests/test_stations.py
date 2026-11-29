@@ -178,3 +178,83 @@ def test_multiple_active_stations_returned_ordered_by_id(client, db_session):
     assert "Alpha Radio" in names
     assert "Beta FM" in names
     assert "Gamma Wave" in names
+
+
+def test_missing_genres_in_db_normalized_to_empty_list(client, db_session):
+    """A stored null genres value (JSON 'null') must normalize to []."""
+    db_session.add(make_station(source_uuid="null-genres-001", genres=None))
+    db_session.commit()
+
+    response = client.get("/api/stations/points")
+
+    assert response.status_code == 200
+    stations = response.json()["stations"]
+    assert len(stations) == 1
+    assert stations[0]["country"] == "Japan"
+    assert stations[0]["genres"] == []
+
+
+def test_empty_country_and_missing_genres_in_db(client, db_session):
+    """Empty country and null genres in the DB must return '' and []."""
+    db_session.add(
+        make_station(
+            source_uuid="empty-country-null-genres-001",
+            country="",
+            genres=None,
+        )
+    )
+    db_session.commit()
+
+    response = client.get("/api/stations/points")
+
+    assert response.status_code == 200
+    stations = response.json()["stations"]
+    assert len(stations) == 1
+    assert stations[0]["country"] == ""
+    assert stations[0]["genres"] == []
+
+
+class _FakeSession:
+    """Minimal Session stub for testing None values blocked by SQLite NOT NULL."""
+
+    def __init__(self, rows: list[Station]) -> None:
+        self._rows = rows
+
+    def execute(self, _stmt):
+        return self
+
+    def scalars(self):
+        return self
+
+    def all(self) -> list[Station]:
+        return self._rows
+
+
+@pytest.mark.parametrize(
+    "country, genres, expected_country, expected_genres",
+    [
+        (None, ["jazz"], "", ["jazz"]),
+        ("Japan", None, "Japan", []),
+        (None, None, "", []),
+    ],
+)
+def test_null_country_and_genres_normalized(
+    country, genres, expected_country, expected_genres
+):
+    """None values for country and/or genres must normalize to '' and []."""
+    station = make_station(id=1, country=country, genres=genres)
+
+    def override_get_db():
+        yield _FakeSession([station])
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        response = TestClient(app).get("/api/stations/points")
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    stations = response.json()["stations"]
+    assert len(stations) == 1
+    assert stations[0]["country"] == expected_country
+    assert stations[0]["genres"] == expected_genres
