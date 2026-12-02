@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Passport</title>
+  <script>try{var t=localStorage.getItem('wf_theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="passport-page">
+
+  <header class="topbar">
+    <a class="brand" href="index.html">Wander Frequency</a>
+    <nav class="nav">
+      <a href="index.html">Globe</a>
+      <a href="passport.html" aria-current="page">Passport</a>
+    </nav>
+    <div class="user">
+      <button id="userBtn" class="user-btn" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21.5c0-5 3.8-8 8.5-8s8.5 3 8.5 8z"/></svg>
+        <span>User</span>
+      </button>
+      <div id="userMenu" class="user-menu" hidden></div>
+    </div>
+  </header>
+
+  <main class="passport-main">
+    <div class="passport-head">
+      <div>
+        <h1>My Passport</h1>
+        <p id="passportStats"></p>
+      </div>
+      <div class="tabs" role="group" aria-label="Stamp type">
+        <button class="tab" data-view="places" aria-pressed="true">Places</button>
+        <button class="tab" data-view="genres" aria-pressed="false">Genres</button>
+      </div>
+    </div>
+
+    <div class="book" id="book">
+      <div class="page page-left" id="pageLeft"></div>
+      <div class="page page-right" id="pageRight"></div>
+    </div>
+
+    <p class="empty" id="emptyMsg" hidden>
+      No stamps yet. <a href="index.html">Head to the globe</a> and listen to a station for 30 seconds to earn your first one.
+    </p>
+
+    <div class="passport-foot">
+      <div class="pager">
+        <button class="ghost-btn" id="prevBtn" aria-label="Previous pages">&larr;</button>
+        <span id="pageLabel"></span>
+        <button class="ghost-btn" id="nextBtn" aria-label="Next pages">&rarr;</button>
+      </div>
+      <button class="ghost-btn" id="clearBtn">Clear passport (testing)</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/passport.js"></script>
+</body>
+</html>
