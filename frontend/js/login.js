@@ -5,9 +5,21 @@
   const params = new URLSearchParams(location.search);
   let mode = params.get("mode") === "signup" ? "signup" : "login";
 
-  // Where to go after logging in. Only same-site paths, so the link can't send people elsewhere.
-  const raw = params.get("next") || "/";
-  const next = /^\/(?!\/)/.test(raw) && !raw.startsWith("/login.html") ? raw : "/";
+  // Where to go after logging in. The browser parses the link the same way it would
+  // follow it, and we only accept pages on this same site (so tricks like
+  // "//evil.com" or "/\evil.com" can't send people elsewhere).
+  function safeNext(raw) {
+    if (!raw) return "/";
+    try {
+      const url = new URL(raw, location.origin);
+      if (url.origin !== location.origin) return "/";
+      if (url.pathname.startsWith("/login")) return "/";
+      return url.pathname + url.search + url.hash;
+    } catch (e) {
+      return "/";
+    }
+  }
+  const next = safeNext(params.get("next"));
 
   const TEXT = {
     login: {
@@ -69,6 +81,7 @@
     try { detail = (await res.json()).detail; } catch (e) { /* not JSON */ }
 
     if (res.status === 401) return "Wrong email or password.";
+    if (res.status === 429) return "Too many failed attempts. Wait a few minutes and try again.";
     if (res.status === 409) return "There's already an account with that email. Try logging in instead.";
     if (res.status === 422) {
       if (typeof detail === "string") return detail.endsWith(".") ? detail : detail + ".";

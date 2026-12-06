@@ -221,14 +221,20 @@ const WF = (() => {
     return currentUser;
   }
 
+  // Resolves to true if the server ended the session, false if it couldn't be reached.
   async function logout() {
+    let ok = false;
     try {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-    } catch (e) { /* server unreachable: still forget the user locally */ }
+      const res = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      ok = res.ok;
+    } catch (e) { /* network error: ok stays false */ }
+    if (!ok) return false; // keep showing the account; the session may still be active
+
     currentUser = null;
     window.dispatchEvent(new CustomEvent("wf:user", { detail: null }));
     stamps = [];
     announceStamps();
+    return true;
   }
 
   // A message to show once on the next page (used after logging in).
@@ -338,8 +344,8 @@ const WF = (() => {
           if (!currentUser) return; // nothing to log out of
           menu.append(menuButton(item.label, item.icon, "logout", async () => {
             close();
-            await logout();
-            toast("Logged out");
+            const ok = await logout();
+            toast(ok ? "Logged out" : "Couldn't log out. Check your connection and try again.");
           }));
           return;
         }

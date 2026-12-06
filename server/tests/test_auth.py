@@ -155,3 +155,65 @@ def test_expired_session_is_rejected(client, session_factory):
         db.execute(update(LoginSession).values(expires_at=utcnow() - timedelta(days=1)))
         db.commit()
     assert client.get("/api/auth/me").status_code == 401
+
+
+# ---------- secure cookie setting ----------
+def test_cookie_not_secure_by_default(client, monkeypatch):
+    monkeypatch.delenv("WF_SECURE_COOKIES", raising=False)
+    response = signup(client)
+    assert "secure" not in response.headers["set-cookie"].lower()
+
+
+def test_cookie_secure_when_configured(client, monkeypatch):
+    monkeypatch.setenv("WF_SECURE_COOKIES", "1")
+    response = signup(client)
+    assert "secure" in response.headers["set-cookie"].lower()
+
+
+# ---------- failed-login limit ----------
+def wrong_logins(client, times, email=EMAIL):
+    return [login(client, email=email, password="not-the-password").status_code for _ in range(times)]
+
+
+def test_too_many_failed_logins_are_blocked(client):
+    signup(client)
+    client.cookies.clear()
+
+    assert wrong_logins(client, auth.MAX_FAILED_LOGINS) == [401] * auth.MAX_FAILED_LOGINS
+    blocked = login(client)  # even the right password is refused for now
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) > 0
+
+
+def test_block_lifts_after_the_window(client, monkeypatch):
+    signup(client)
+    client.cookies.clear()
+    clock = [1000.0]
+    monkeypatch.setattr(auth, "_now", lambda: clock[0])
+
+    wrong_logins(client, auth.MAX_FAILED_LOGINS)
+    assert login(client).status_code == 429
+
+    clock[0] += auth.FAILED_LOGIN_WINDOW_SECONDS + 1
+    assert login(client).status_code == 200
+
+
+def test_successful_login_resets_the_count(client):
+    signup(client)
+    client.cookies.clear()
+
+    wrong_logins(client, auth.MAX_FAILED_LOGINS - 1)
+    assert login(client).status_code == 200
+    client.cookies.clear()
+    # The count started over, so a few more mistakes are allowed again.
+    assert wrong_logins(client, auth.MAX_FAILED_LOGINS - 1) == [401] * (auth.MAX_FAILED_LOGINS - 1)
+    assert login(client).status_code == 200
+
+
+def test_limit_is_per_email(client):
+    signup(client, email="ash@example.com")
+    signup(client, email="rhea@example.com")
+    client.cookies.clear()
+
+    wrong_logins(client, auth.MAX_FAILED_LOGINS, email="ash@example.com")
+    assert login(client, email="rhea@example.com").status_code == 200

@@ -205,6 +205,11 @@
 
   function selectStation(station, kmAway) {
     if (!station) return;
+    // Picking the station that's already on the card keeps your listening progress.
+    if (current && station.id === current.id && !card.hidden) {
+      map.flyTo({ center: [station.longitude, station.latitude], zoom: Math.max(map.getZoom(), 2.4), duration: 800 });
+      return;
+    }
     const keepPlaying = wantPlay;
     stop();
 
@@ -294,14 +299,19 @@
     if (earnState === "sending") { stampText.textContent = "Stamping your passport…"; return; }
 
     const left = Math.max(0, Math.ceil(LISTEN_SECONDS - listened));
+    const paused = !audible && listened > 0;
     if (!loggedIn) {
       stampText.textContent = audible
         ? `Log in to keep stamps · ${left}s`
-        : "Log in to collect stamps (you can still listen)";
+        : paused
+          ? `Paused · log in to keep stamps · ${left}s left`
+          : "Log in to collect stamps (you can still listen)";
     } else {
       stampText.textContent = audible
         ? `Keep listening… ${left}s to collect this station's stamps`
-        : `Listen for ${LISTEN_SECONDS}s to collect this station's stamps`;
+        : paused
+          ? `Paused · ${left}s left to collect this station's stamps`
+          : `Listen for ${LISTEN_SECONDS}s to collect this station's stamps`;
     }
   }
 

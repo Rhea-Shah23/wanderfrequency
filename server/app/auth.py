@@ -7,12 +7,15 @@ Python's standard library, so no extra packages are needed.
 
 import hashlib
 import hmac
+import os
 import re
 import secrets
+import time
+from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
@@ -28,6 +31,14 @@ SESSION_DAYS = 30
 PBKDF2_ITERATIONS = 600_000
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 BAD_LOGIN = "Wrong email or password"
+
+# Failed-login limit: after MAX_FAILED_LOGINS wrong tries for the same email from
+# the same address, login is refused (429) until the window has passed.
+# Kept in memory, so it resets when the server restarts; fine for one server.
+MAX_FAILED_LOGINS = 5
+FAILED_LOGIN_WINDOW_SECONDS = 15 * 60
+_failed_logins: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+_now = time.monotonic  # tests swap this out to skip ahead in time
 
 
 # ---------- request / response shapes ----------
@@ -66,7 +77,28 @@ def verify_password(password: str, stored: str) -> bool:
 _DUMMY_HASH = hash_password(secrets.token_hex(16))
 
 
+# ---------- failed-login limit ----------
+def _recent_failures(key: tuple[str, str]) -> deque[float]:
+    failures = _failed_logins[key]
+    cutoff = _now() - FAILED_LOGIN_WINDOW_SECONDS
+    while failures and failures[0] < cutoff:
+        failures.popleft()
+    return failures
+
+
+def reset_login_limits() -> None:
+    _failed_logins.clear()
+
+
 # ---------- sessions ----------
+def secure_cookies() -> bool:
+    """Set WF_SECURE_COOKIES=1 when the site is served over HTTPS (e.g. when deployed).
+
+    Secure cookies are only sent over HTTPS, so this stays off for http://localhost.
+    """
+    return os.environ.get("WF_SECURE_COOKIES", "").strip().lower() in {"1", "true", "yes"}
+
+
 def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -92,7 +124,7 @@ def _start_session(db: Session, response: Response, user: User) -> None:
         max_age=SESSION_DAYS * 24 * 60 * 60,
         httponly=True,  # page JavaScript can't read it
         samesite="lax",
-        secure=False,  # TODO: True once the site is served over HTTPS
+        secure=secure_cookies(),
         path="/",
     )
 
@@ -138,16 +170,33 @@ def signup(
 
 @router.post("/login", response_model=UserOut)
 def login(
-    creds: Credentials, response: Response, db: Annotated[Session, Depends(get_db)]
+    creds: Credentials,
+    request: Request,
+    response: Response,
+    db: Annotated[Session, Depends(get_db)],
 ) -> UserOut:
     email = creds.email.strip().lower()
+    key = (request.client.host if request.client else "unknown", email)
+    failures = _recent_failures(key)
+    if len(failures) >= MAX_FAILED_LOGINS:
+        retry_after = int(failures[0] + FAILED_LOGIN_WINDOW_SECONDS - _now()) + 1
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many failed attempts. Try again in a few minutes.",
+            headers={"Retry-After": str(max(retry_after, 1))},
+        )
+
     user = db.scalar(select(User).where(User.email == email))
     if user is None:
         verify_password(creds.password, _DUMMY_HASH)
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, BAD_LOGIN)
-    if not verify_password(creds.password, user.password_hash):
+        ok = False
+    else:
+        ok = verify_password(creds.password, user.password_hash)
+    if not ok:
+        failures.append(_now())
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, BAD_LOGIN)
 
+    _failed_logins.pop(key, None)  # a successful login clears the count
     _start_session(db, response, user)
     return UserOut(id=user.id, email=user.email)
 
