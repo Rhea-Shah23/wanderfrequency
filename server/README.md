@@ -75,6 +75,7 @@ Run from `server/` after the setup above (pytest is already in
 | `tests/test_models.py` | Model defaults, unique user email, one stamp per user/kind/value |
 | `tests/test_radio_browser_spike.py` | "Usable station" filters (coordinates, genre tags, HTTPS stream), paging, retries |
 | `tests/test_import_stations.py` | Genre cleanup, field mapping, upsert, health-field handling, failed imports |
+| `tests/test_station_pipeline.py` | Import -> database -> `GET /api/stations/points` end to end; stream URL contract; stamp uniqueness rules; planned `/api/stamps` and `/api/recommend` (strict xfail) |
 
 Conventions: build sample rows with a `make_*(**overrides)` helper, use an
 in-memory SQLite engine (`sqlite://`) for database tests so
@@ -87,8 +88,10 @@ targets, and on pushes to `main`. It also fails if a test leaves a `.db` file
 in `server/`.
 
 Not covered yet, because the code does not exist: stream
-health checks, recommendations, and stamp-awarding logic. Browser checks for
-the frontend are also still to come.
+health checks, recommendations, and a stamp-awarding API. The frontend's
+globe, player and passport logic is tested separately in
+[`frontend-tests/`](../frontend-tests/) (see the top-level README). Real-browser
+checks (audio, WebGL map) are still manual: see `QA_HANDOFF.md`.
 
 ## Radio Browser spike (2026-10-31)
 

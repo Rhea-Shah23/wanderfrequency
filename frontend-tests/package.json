@@ -1,0 +1,18 @@
+{
+  "name": "wanderfrequency-frontend-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests for frontend/: jsdom unit/integration tests (node:test) and real-browser smoke tests (Playwright). No network access.",
+  "scripts": {
+    "test": "node --test",
+    "e2e": "playwright test"
+  },
+  "engines": {
+    "node": ">=24.15"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "jsdom": "31.0.1",
+    "maplibre-gl": "5.6.0"
+  }
+}

@@ -58,6 +58,43 @@ Add `-v` to see each test, or pass a file such as `tests/test_health.py` to run
 only that file. The tests need no internet access and never touch the real
 database.
 
+### 2b. Run the frontend tests
+
+The globe, player and passport logic in `frontend/` is tested with Node's
+built-in test runner and [jsdom](https://github.com/jsdom/jsdom). You need
+**Node.js 24.15 or newer** (`node --version`; `brew install node` on macOS).
+From the repo root:
+
+```sh
+cd frontend-tests
+npm ci          # once, and whenever package-lock.json changes
+npm test        # or: node --test passport.test.js
+```
+
+The tests load the real `frontend/*.html` and `js/*.js` files and fake only the
+map library, audio, network and clock, so they need no internet access and run
+in about a second. Tests marked `# TODO` describe planned behaviour (real audio,
+API-backed stations and stamps) and don't fail the run.
+
+`contract.test.js` checks that the API sends every station field the globe
+reads, using [`fixtures/stations_points.json`](fixtures/stations_points.json).
+That file is the real `GET /api/stations/points` response for the backend
+pipeline test, and `server/tests/test_station_pipeline.py` fails if the two
+drift apart. If you change the endpoint on purpose, regenerate the fixture.
+
+**Browser smoke tests** (Playwright: real WebGL map, real page reloads, desktop
+and phone viewports, still no internet):
+
+```sh
+npx playwright install chromium   # once, downloads a test browser
+npm run e2e
+# or use your installed Google Chrome instead of downloading one:
+PW_CHANNEL=chrome npm run e2e
+```
+
+These take about a minute. Tests marked "expected to fail" cover features that
+don't exist yet (real audio, a message when the map can't load).
+
 ### 3. Run the server
 
 From `server/`:
