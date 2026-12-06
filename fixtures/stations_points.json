@@ -1,0 +1,36 @@
+{
+  "stations": [
+    {
+      "id": 1,
+      "name": "Tokyo Jazz Line",
+      "latitude": 35.68,
+      "longitude": 139.69,
+      "country": "Japan",
+      "genres": [
+        "jazz",
+        "lofi"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Spree Techno",
+      "latitude": 52.52,
+      "longitude": 13.4,
+      "country": "Germany",
+      "genres": [
+        "techno",
+        "house"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Lagos Groove",
+      "latitude": 6.52,
+      "longitude": 3.38,
+      "country": "Nigeria",
+      "genres": [
+        "afrobeats"
+      ]
+    }
+  ]
+}
