@@ -5,6 +5,7 @@
 
 # --- App ---
 fastapi==0.162.0            # web framework / API routes
+opentelemetry-api==1.45.2    # pulled in by fastapi; 1.46.0 breaks fastapi 0.162.0's TestClient requests
 uvicorn[standard]==0.54.0   # local dev server (uvicorn app.main:app --reload)
 sqlalchemy==2.1.6           # ORM for Station / User / Stamp (SQLite, built into Python)
 httpx==0.28.1               # HTTP client for Radio Browser; also used by FastAPI's TestClient
