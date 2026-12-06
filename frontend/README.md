@@ -22,15 +22,16 @@ API docs are at http://localhost:8000/docs.
 
 | File | What it does |
 |---|---|
-| `index.html` + `js/globe.js` | Globe page: MapLibre globe with clustered station dots, click anywhere to tune to the nearest station, station card with play/pause, waveform, "Next station", and a 30-second stamp timer |
-| `passport.html` + `js/passport.js` | Passport page: stamps scattered across a two-page spread, Places / Genres toggle, paging |
-| `login.html` + `js/login.js` | Log in / sign up page; calls `/api/auth/login` and `/api/auth/signup`, then returns to the page you came from |
-| `js/common.js` | Stamp storage (localStorage for now), stamp drawing, user menu (shows who's logged in, real Logout), light/dark theme, toasts |
-| `js/data.js` | Fake stations shaped like `GET /api/stations/points`, plus demo stamps |
+| `index.html` + `js/globe.js` | Globe page: stations from `GET /api/stations/points`, click to tune to the nearest one, real audio from `GET /api/stations/{id}` (hls.js for `.m3u8`), and after 30s of actual sound, `POST /api/stamps` |
+| `passport.html` + `js/passport.js` | Your stamps from `GET /api/stamps`: Places (country stamps) and Genres tabs, paging |
+| `login.html` + `js/login.js` | Log in / sign up page; returns to the page you came from |
+| `js/common.js` | Stamps (loaded per account), how each stamp looks, user menu, light/dark theme, toasts |
+| `js/data.js` | Demo stations, shown only when the API has no stations yet (before the import runs) |
 | `css/style.css` | All styles |
 
-## Hooking up the backend later
+## Good to know
 
-- `js/globe.js`: replace `STATIONS` with a fetch to `GET /api/stations/points`, and `nextStation()` with `GET /api/recommend`.
-- `js/common.js`: `getStamps()` → `GET /api/stamps`, `awardStamp()` → `POST /api/stamps`.
-- `js/globe.js` `play()` / `stop()`: point an `<audio>` element at `station.streamUrl` (hls.js for `.m3u8`), count only time between `playing` and `pause`/`waiting`, and add the 10-second startup timeout.
+- Stamps need you to be logged in. Logged out, you can still listen.
+- The 30-second timer only counts while sound is actually playing (not while buffering).
+- A stream that doesn't start within 10 seconds shows "This station isn't responding".
+- If the station import hasn't run, the globe shows demo stations with simulated audio.

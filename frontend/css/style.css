@@ -383,6 +383,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
 }
 .station-num, .station-name { margin: 0; font-size: 24px; line-height: 1.1; }
 .station-meta { margin: 4px 0 0; font-size: 17px; opacity: 0.8; }
+.station-status { margin: 0 0 6px; font-size: 16px; font-style: italic; opacity: 0.85; }
 .wave { display: block; width: 100%; height: 70px; margin: 8px 0; }
 .card-controls { display: flex; gap: 8px; flex-wrap: wrap; }
 .play-btn {
@@ -440,6 +441,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   line-height: 1.05;
 }
 .stamp .label { position: relative; z-index: 1; display: flex; flex-direction: column; }
+.stamp .label.long { font-size: 18px; }
+.stamp .label.xlong { font-size: 14px; }
+.stamp.perf.pat-band .label.long { font-size: 22px; }
+.stamp.perf.pat-band .label.xlong { font-size: 17px; }
 
 /* Round, soft-edged (Tokyo) */
 .stamp.circle .face {
@@ -613,6 +618,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   font-size: 19px;
 }
 .pager { display: flex; align-items: center; gap: 10px; }
+.pager[hidden] { display: none; }
 
 /* ---------- Toast ---------- */
 .toast {

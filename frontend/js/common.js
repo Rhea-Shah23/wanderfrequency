@@ -1,51 +1,112 @@
-// Shared helpers for both pages: stamp storage, stamp drawing,
-// the user menu, light/dark theme, and toast messages.
-//
-// Stamps are saved in localStorage for now. When the backend is ready,
-// getStamps() becomes GET /api/stamps and awardStamp() becomes POST /api/stamps.
+// Shared helpers for every page: stamps (saved per account on the server),
+// stamp drawing, the user menu, light/dark theme, and toast messages.
 
 const WF = (() => {
-  const STAMP_KEY = "wf_stamps";
   const THEME_KEY = "wf_theme";
-  let cache = null;
 
-  // ---------- stamp storage ----------
-  function getStamps() {
-    if (cache) return cache;
-    let saved = null;
+  // ---------- stamps (GET / POST /api/stamps, see server/app/stamps.py) ----------
+  // Each stamp: { id, kind: "country" | "genre", value, station_id, station_name, earned_at }
+  let stamps = [];
+
+  function announceStamps() {
+    window.dispatchEvent(new CustomEvent("wf:stamps", { detail: stamps }));
+  }
+
+  // Loads the logged-in user's stamps (empty list when logged out or offline).
+  async function loadStamps() {
     try {
-      const raw = localStorage.getItem(STAMP_KEY);
-      if (raw !== null) saved = JSON.parse(raw);
-    } catch (e) { /* storage blocked or bad JSON: fall back to demo stamps */ }
-    cache = Array.isArray(saved) ? saved : DEMO_STAMPS.slice();
-    return cache;
+      const res = await fetch("/api/stamps", { credentials: "same-origin" });
+      stamps = res.ok ? await res.json() : [];
+    } catch (e) {
+      stamps = [];
+    }
+    announceStamps();
+    return stamps;
   }
 
-  function setStamps(list) {
-    cache = list;
-    try { localStorage.setItem(STAMP_KEY, JSON.stringify(list)); } catch (e) { /* keep in memory only */ }
+  const getStamps = () => stamps;
+  const hasStamp = (kind, value) => stamps.some((s) => s.kind === kind && s.value === value);
+
+  // Called after 30s of listening. Resolves to { ok, newStamps } or { ok: false, reason }.
+  async function earnStamps(stationId) {
+    try {
+      const res = await fetch("/api/stamps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ station_id: stationId }),
+      });
+      if (res.status === 401) return { ok: false, reason: "login" };
+      if (!res.ok) return { ok: false, reason: "error" };
+      const data = await res.json();
+      stamps = stamps.concat(data.new_stamps);
+      announceStamps();
+      return { ok: true, newStamps: data.new_stamps };
+    } catch (e) {
+      return { ok: false, reason: "offline" };
+    }
   }
 
-  const stampKey = (station) => `${station.city}|${station.country}`;
-  const hasStamp = (key) => getStamps().some((s) => s.key === key);
+  // ---------- how a stamp looks ----------
+  // The countries from the original sketch keep their hand-picked look;
+  // everything else gets a shape and color picked from its name, so it's
+  // always the same for the same country or genre.
+  const SKETCH_LOOKS = {
+    Japan: { shape: "circle", color: "#a83a3a" },
+    Germany: { shape: "perf", color: "#b6ffb0", pattern: "band" },
+    Mexico: { shape: "tall", color: "#1a8a2a" },
+    "The United States Of America": { shape: "oval", color: "#1a5a8c" },
+  };
+  const COLORS = ["#a83a3a", "#c98a12", "#2a9d8f", "#c7352e", "#3a7bd5", "#e8742b",
+                  "#1f8f4e", "#7b4fc9", "#1a5a8c", "#d9561b", "#f9b6d8", "#b5832b"];
 
-  // Mirrors what POST /api/stamps will do: returns the new stamp, or null if already owned.
-  function awardStamp(station) {
-    const key = stampKey(station);
-    if (hasStamp(key)) return null;
-    const stamp = {
-      key,
-      label: station.label,
-      country: station.country,
-      genre: station.genre,
-      ...station.stamp,
-      date: new Date().toISOString(),
-    };
-    setStamps([...getStamps(), stamp]);
-    return stamp;
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
   }
 
-  const clearStamps = () => setStamps([]);
+  // Radio Browser uses long official names; stamps and the card use short ones.
+  const SHORT_NAMES = {
+    "The United States Of America": "USA",
+    "The United Kingdom Of Great Britain And Northern Ireland": "United Kingdom",
+    "The Russian Federation": "Russia",
+    "Republic Of Korea": "South Korea",
+    "The Democratic People's Republic Of Korea": "North Korea",
+    "The Netherlands": "Netherlands",
+    "The Philippines": "Philippines",
+    "Viet Nam": "Vietnam",
+    "Iran (Islamic Republic Of)": "Iran",
+    "Bolivia (Plurinational State Of)": "Bolivia",
+    "Venezuela (Bolivarian Republic Of)": "Venezuela",
+    "Taiwan, Republic Of China": "Taiwan",
+    "The United Republic Of Tanzania": "Tanzania",
+    "Türkiye": "Turkey",
+  };
+  function countryName(value) {
+    const v = (value || "").trim();
+    if (SHORT_NAMES[v]) return SHORT_NAMES[v];
+    return v.replace(/^The /, "").replace(/\s*\(.*\)$/, "");
+  }
+
+  const titleCase = (str) => str.replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+
+  function stampLook(kind, value) {
+    const label = kind === "genre" ? titleCase(value) : countryName(value);
+    if (kind === "country" && SKETCH_LOOKS[value]) return { label, ...SKETCH_LOOKS[value] };
+
+    const h = hash(`${kind}|${value}`);
+    const color = COLORS[(h >>> 3) % COLORS.length];
+    // Long names get the wide banded stamp so the text fits.
+    if (label.length > 16) return { label, shape: "perf", color, pattern: "band" };
+    const shapes = kind === "genre" ? ["circle", "perf", "oval"] : ["circle", "perf", "oval", "tall"];
+    let shape = shapes[h % shapes.length];
+    if (shape === "tall" && label.length > 11) shape = "oval";
+    return { label, shape, color };
+  }
 
   // ---------- drawing a stamp ----------
   function inkFor(hex) {
@@ -70,7 +131,7 @@ const WF = (() => {
     face.className = "face";
 
     const label = document.createElement("span");
-    label.className = "label";
+    label.className = "label" + (stamp.label.length > 28 ? " xlong" : stamp.label.length > 14 ? " long" : "");
     const parts = stamp.label.split(", ");
     parts.forEach((part, i) => {
       const line = document.createElement("span");
@@ -155,6 +216,8 @@ const WF = (() => {
       currentUser = null;
     }
     window.dispatchEvent(new CustomEvent("wf:user", { detail: currentUser }));
+    if (currentUser) loadStamps();
+    else { stamps = []; announceStamps(); }
     return currentUser;
   }
 
@@ -164,6 +227,8 @@ const WF = (() => {
     } catch (e) { /* server unreachable: still forget the user locally */ }
     currentUser = null;
     window.dispatchEvent(new CustomEvent("wf:user", { detail: null }));
+    stamps = [];
+    announceStamps();
   }
 
   // A message to show once on the next page (used after logging in).
@@ -312,7 +377,8 @@ const WF = (() => {
   document.addEventListener("DOMContentLoaded", initUserMenu);
 
   return {
-    getStamps, awardStamp, hasStamp, stampKey, clearStamps, stampEl, toast, getTheme, cssVar,
-    loadUser, logout, flashWelcome, currentUser: () => currentUser,
+    getStamps, loadStamps, hasStamp, earnStamps, stampLook, stampEl, hash, countryName,
+    toast, getTheme, cssVar,
+    loadUser, logout, flashWelcome, loginUrl, currentUser: () => currentUser,
   };
 })();
