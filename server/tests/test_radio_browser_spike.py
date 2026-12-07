@@ -1,4 +1,4 @@
-"""Tests for the "usable station" filters and paging in the Radio Browser spike.
+"""Tests for the "usable station" filters and paging in the Radio Browser radio_browser.
 
 Usable = has coordinates, at least one genre tag, and an HTTPS stream.
 No network access: httpx.get and fetch_page are replaced with fakes.
@@ -6,7 +6,7 @@ No network access: httpx.get and fetch_page are replaced with fakes.
 import httpx
 import pytest
 
-from scripts import radio_browser_spike as spike
+from app import radio_browser
 
 
 def make_raw_station(**overrides) -> dict:
@@ -35,13 +35,13 @@ def make_raw_station(**overrides) -> dict:
     ],
 )
 def test_has_coords(overrides, expected):
-    assert spike.has_coords(make_raw_station(**overrides)) is expected
+    assert radio_browser.has_coords(make_raw_station(**overrides)) is expected
 
 
 def test_has_coords_rejects_missing_keys():
     station = make_raw_station()
     del station["geo_lat"], station["geo_long"]
-    assert spike.has_coords(station) is False
+    assert radio_browser.has_coords(station) is False
 
 
 @pytest.mark.parametrize(
@@ -49,7 +49,7 @@ def test_has_coords_rejects_missing_keys():
     [("jazz,lofi", True), ("rock", True), ("", False), ("   ", False), (None, False)],
 )
 def test_has_tags(tags, expected):
-    assert spike.has_tags(make_raw_station(tags=tags)) is expected
+    assert radio_browser.has_tags(make_raw_station(tags=tags)) is expected
 
 
 @pytest.mark.parametrize(
@@ -65,7 +65,7 @@ def test_has_tags(tags, expected):
     ],
 )
 def test_has_https(overrides, expected):
-    assert spike.has_https(make_raw_station(**overrides)) is expected
+    assert radio_browser.has_https(make_raw_station(**overrides)) is expected
 
 
 def test_fetch_all_pages_until_short_page(monkeypatch):
@@ -76,9 +76,9 @@ def test_fetch_all_pages_until_short_page(monkeypatch):
         calls.append((limit, offset))
         return pages[offset]
 
-    monkeypatch.setattr(spike, "fetch_page", fake_fetch_page)
+    monkeypatch.setattr(radio_browser, "fetch_page", fake_fetch_page)
 
-    stations = spike.fetch_all(page_size=2)
+    stations = radio_browser.fetch_all(page_size=2)
 
     assert [s["n"] for s in stations] == [1, 2, 3, 4, 5]
     assert calls == [(2, 0), (2, 2), (2, 4)]
@@ -91,11 +91,28 @@ def test_fetch_page_retries_transport_errors_then_raises(monkeypatch):
         attempts.append(kwargs["params"])
         raise httpx.ConnectError("connection reset")
 
-    monkeypatch.setattr(spike.httpx, "get", failing_get)
-    monkeypatch.setattr(spike.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(radio_browser.httpx, "get", failing_get)
+    monkeypatch.setattr(radio_browser.time, "sleep", lambda seconds: None)
 
     with pytest.raises(httpx.ConnectError):
-        spike.fetch_page(limit=2000, offset=4000, attempts=3)
+        radio_browser.fetch_page(limit=2000, offset=4000, attempts=3)
 
     assert len(attempts) == 3
     assert attempts[0] == {"hidebroken": "true", "limit": 2000, "offset": 4000}
+
+
+@pytest.mark.parametrize("status, expected_attempts", [(503, 3), (404, 1)])
+def test_fetch_page_retries_only_server_errors(monkeypatch, status, expected_attempts):
+    attempts = []
+
+    def error_get(url, **kwargs):
+        attempts.append(url)
+        return httpx.Response(status, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(radio_browser.httpx, "get", error_get)
+    monkeypatch.setattr(radio_browser.time, "sleep", lambda seconds: None)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        radio_browser.fetch_page(limit=2000, offset=0, attempts=3)
+
+    assert len(attempts) == expected_attempts
