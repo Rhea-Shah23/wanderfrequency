@@ -190,6 +190,22 @@ const WF = (() => {
 
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+  // A CSS variable as a plain "rgba(r, g, b, a)" color. MapLibre can't parse
+  // color-mix() or var(), so paint one pixel and read it back.
+  const colorCanvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  function cssColor(name) {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    colorCanvas.clearRect(0, 0, 1, 1);
+    colorCanvas.fillStyle = resolved;
+    colorCanvas.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = colorCanvas.getImageData(0, 0, 1, 1).data;
+    return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+  }
+
   // ---------- user menu (sketch 3) ----------
   const ICONS = {
     profile: '<circle cx="12" cy="7" r="3.5" class="solid"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5z" class="solid"/>',
@@ -383,7 +399,7 @@ const WF = (() => {
   document.addEventListener("DOMContentLoaded", initUserMenu);
 
   return {
-    getStamps, loadStamps, hasStamp, earnStamps, stampLook, stampEl, hash, countryName,
+    getStamps, loadStamps, hasStamp, earnStamps, stampLook, stampEl, hash, countryName, cssColor,
     toast, getTheme, cssVar,
     loadUser, logout, flashWelcome, loginUrl, currentUser: () => currentUser,
   };

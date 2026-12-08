@@ -1,120 +1,124 @@
 /* ============================================================
    Wander Frequency — shared styles
-   Palette pulled from the sketches: warm wood browns, gold
-   handwriting, light sky behind the globe, blue station card.
+   A pocket travel radio: warm cream paper, sunset coral, dusty
+   teal and sage, sunny mustard, and one deep ink for text.
    ============================================================ */
 
 :root {
-  --wood: #6e400b;
-  --wood-light: #8a5a22;
-  --wood-dark: #4d2c07;
-  --cover-ink: #2a1606;
-  --gold: #d8981e;
-  --gold-soft: #f0c35a;
-  --cream: #fde7b8;
-  --sky: #cfe9f7;
-  --sky-glow: radial-gradient(circle at 50% 46%, #f5fcff 0%, #d9effa 42%, #a4d1ec 100%);
-  --ocean: #1f62a0;
-  --land: #2f8a24;
-  --border: rgba(16, 60, 10, 0.22);
-  --atmosphere: #ffffff;
-  --hint-bg: rgba(77, 44, 7, 0.82);
-  --hint-text: #fde7b8;
-  --card: #4f9de0;
-  --card-edge: #111111;
-  --card-text: #0b0b0b;
-  --btn-bg: #111111;
-  --btn-text: #ffffff;
-  --paper: #fdf1d6;
-  --paper-text: #2a1606;
-  --paper-muted: #7a5428;
-  --field-bg: #fffaf0;
-  --field-border: #c9a15a;
-  --error-bg: #fbe1dc;
-  --error-text: #8c1d10;
-  --submit-bg: #6e400b;
-  --submit-text: #f0c35a;
+  /* The palette: six colors, defined once. Everything else mixes from these. */
+  --cream: #fbf3e4;
+  --ink: #3a2e2a;
+  --coral: #e8836b;
+  --teal: #6fa8a1;
+  --sage: #b5c99a;
+  --mustard: #f2c14e;
+
+  /* Fonts: rounded display + clean body, with system fallbacks. */
+  --display: "Fredoka", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Shapes */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 6px 20px color-mix(in srgb, var(--ink) 18%, transparent);
+  --shadow-sm: 0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent);
+
+  /* Light theme (default). */
+  --bg: var(--cream);
+  --surface: color-mix(in srgb, var(--cream) 55%, #fff);
+  --text: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--cream));
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --topbar: color-mix(in srgb, var(--cream) 85%, var(--coral));
+  --accent-text: color-mix(in srgb, var(--coral) 55%, var(--ink)); /* coral you can read on cream */
+
+  /* Globe (read by globe.js through WF.cssVar). */
+  --sky: color-mix(in srgb, var(--cream) 80%, var(--teal));
+  --sky-glow: radial-gradient(circle at 50% 46%, var(--cream) 0%, color-mix(in srgb, var(--cream) 70%, var(--coral)) 45%, color-mix(in srgb, var(--cream) 60%, var(--teal)) 100%);
+  --ocean: var(--teal);
+  --land: var(--sage);
+  --border: var(--cream);
+  --atmosphere: color-mix(in srgb, var(--coral) 60%, var(--cream));
   --stars: none;
-  --shadow: 0 6px 18px rgba(30, 15, 0, 0.35);
-  --hand: "Patrick Hand", "Comic Sans MS", cursive;
-  --marker: "Permanent Marker", "Patrick Hand", cursive;
+
+  /* Forms */
+  --field-bg: #fff;
+  --error-bg: color-mix(in srgb, var(--coral) 22%, var(--cream));
+  --error-text: var(--ink);
 }
 
+/* TEMPORARY: old token names still used by the globe, card and passport rules,
+   mapped onto the new palette until those sections are restyled. */
+:root {
+  --hand: var(--body);
+  --marker: var(--display);
+  --wood: var(--bg);
+  --wood-light: var(--bg);
+  --wood-dark: var(--ink);
+  --cover-ink: var(--text);
+  --gold: var(--accent-text);
+  --gold-soft: var(--mustard);
+  --hint-bg: var(--ink);
+  --hint-text: var(--cream);
+  --card-edge: var(--ink);
+  --card: var(--surface);
+  --card-text: var(--text);
+  --btn-bg: var(--ink);
+  --btn-text: var(--cream);
+}
+
+/* Night radio: the same accents on ink. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --wood: #3b2206;
-    --wood-light: #52320e;
-    --wood-dark: #24140a;
-    --cover-ink: #f0c35a;
-    --sky: #0e1824;
-    --sky-glow: radial-gradient(circle at 50% 46%, #1b2e47 0%, #0e1824 62%);
-    --ocean: #123a5c;
-    --land: #2f6b1f;
-    --border: rgba(0, 0, 0, 0.28);
-    --atmosphere: #4c7fb8;
-    --hint-bg: rgba(0, 0, 0, 0.55);
-    --hint-text: #ffffff;
-    --card: #1e4470;
-    --card-edge: #05080c;
-    --card-text: #eef4fb;
-    --btn-bg: #f0c35a;
-    --btn-text: #241204;
-    --paper: #2b1b0c;
-    --paper-text: #fde7b8;
-    --paper-muted: #c9a46a;
-    --field-bg: #1c1107;
-    --field-border: #8a6326;
-    --error-bg: #4a1610;
-    --error-text: #ffc9bd;
-    --submit-bg: #f0c35a;
-    --submit-text: #241204;
+    --bg: var(--ink);
+    --surface: color-mix(in srgb, var(--ink) 86%, var(--cream));
+    --text: var(--cream);
+    --muted: color-mix(in srgb, var(--cream) 75%, var(--ink));
+    --line: color-mix(in srgb, var(--cream) 20%, transparent);
+    --topbar: color-mix(in srgb, var(--ink) 90%, var(--coral));
+    --accent-text: var(--coral);
+    --sky: color-mix(in srgb, var(--ink) 92%, var(--teal));
+    --sky-glow: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--ink) 70%, var(--teal)) 0%, var(--ink) 65%);
+    --ocean: color-mix(in srgb, var(--teal) 60%, var(--ink));
+    --land: color-mix(in srgb, var(--sage) 65%, var(--ink));
+    --border: color-mix(in srgb, var(--cream) 40%, var(--ink));
+    --atmosphere: color-mix(in srgb, var(--teal) 55%, var(--ink));
+    --field-bg: color-mix(in srgb, var(--ink) 92%, var(--cream));
+    --error-bg: color-mix(in srgb, var(--coral) 30%, var(--ink));
+    --error-text: var(--cream);
     --stars:
       radial-gradient(1.5px 1.5px at 12% 18%, #fff9, transparent),
       radial-gradient(1px 1px at 32% 72%, #fff8, transparent),
       radial-gradient(1.5px 1.5px at 58% 12%, #fffa, transparent),
       radial-gradient(1px 1px at 76% 44%, #fff7, transparent),
       radial-gradient(1.5px 1.5px at 88% 82%, #fff9, transparent),
-      radial-gradient(1px 1px at 22% 90%, #fff6, transparent),
-      radial-gradient(1px 1px at 66% 64%, #fff7, transparent),
-      radial-gradient(1.5px 1.5px at 44% 38%, #fff5, transparent);
+      radial-gradient(1px 1px at 66% 64%, #fff7, transparent);
   }
 }
 :root[data-theme="dark"] {
-  --wood: #3b2206;
-  --wood-light: #52320e;
-  --wood-dark: #24140a;
-  --cover-ink: #f0c35a;
-  --sky: #0e1824;
-  --sky-glow: radial-gradient(circle at 50% 46%, #1b2e47 0%, #0e1824 62%);
-  --ocean: #123a5c;
-  --land: #2f6b1f;
-  --border: rgba(0, 0, 0, 0.28);
-  --atmosphere: #4c7fb8;
-  --hint-bg: rgba(0, 0, 0, 0.55);
-  --hint-text: #ffffff;
-  --card: #1e4470;
-  --card-edge: #05080c;
-  --card-text: #eef4fb;
-  --btn-bg: #f0c35a;
-  --btn-text: #241204;
-  --paper: #2b1b0c;
-  --paper-text: #fde7b8;
-  --paper-muted: #c9a46a;
-  --field-bg: #1c1107;
-  --field-border: #8a6326;
-  --error-bg: #4a1610;
-  --error-text: #ffc9bd;
-  --submit-bg: #f0c35a;
-  --submit-text: #241204;
+  --bg: var(--ink);
+  --surface: color-mix(in srgb, var(--ink) 86%, var(--cream));
+  --text: var(--cream);
+  --muted: color-mix(in srgb, var(--cream) 75%, var(--ink));
+  --line: color-mix(in srgb, var(--cream) 20%, transparent);
+  --topbar: color-mix(in srgb, var(--ink) 90%, var(--coral));
+  --accent-text: var(--coral);
+  --sky: color-mix(in srgb, var(--ink) 92%, var(--teal));
+  --sky-glow: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--ink) 70%, var(--teal)) 0%, var(--ink) 65%);
+  --ocean: color-mix(in srgb, var(--teal) 60%, var(--ink));
+  --land: color-mix(in srgb, var(--sage) 65%, var(--ink));
+  --border: color-mix(in srgb, var(--cream) 40%, var(--ink));
+  --atmosphere: color-mix(in srgb, var(--teal) 55%, var(--ink));
+  --field-bg: color-mix(in srgb, var(--ink) 92%, var(--cream));
+  --error-bg: color-mix(in srgb, var(--coral) 30%, var(--ink));
+  --error-text: var(--cream);
   --stars:
     radial-gradient(1.5px 1.5px at 12% 18%, #fff9, transparent),
     radial-gradient(1px 1px at 32% 72%, #fff8, transparent),
     radial-gradient(1.5px 1.5px at 58% 12%, #fffa, transparent),
     radial-gradient(1px 1px at 76% 44%, #fff7, transparent),
     radial-gradient(1.5px 1.5px at 88% 82%, #fff9, transparent),
-    radial-gradient(1px 1px at 22% 90%, #fff6, transparent),
-    radial-gradient(1px 1px at 66% 64%, #fff7, transparent),
-    radial-gradient(1.5px 1.5px at 44% 38%, #fff5, transparent);
+    radial-gradient(1px 1px at 66% 64%, #fff7, transparent);
 }
 
 /* Theme switch animation: the new theme spreads out in a circle from the
@@ -137,14 +141,37 @@
 html, body { margin: 0; }
 
 body {
-  font-family: var(--hand);
-  background: var(--wood);
-  color: var(--cream);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--bg);
+  color: var(--text);
   min-height: 100vh;
 }
 
-button { font-family: inherit; cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; }
+
+button { font-family: var(--display); cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------- Chunky buttons (shared) ---------- */
+.chunky {
+  --face: var(--coral);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--face);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s;
+}
+.chunky:hover { background: color-mix(in srgb, var(--face) 85%, #fff); }
+.chunky:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.chunky:disabled { opacity: 0.55; cursor: default; transform: none; box-shadow: 0 4px 0 var(--ink); }
 
 /* ---------- Top bar ---------- */
 .topbar {
@@ -153,28 +180,48 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   align-items: center;
   gap: 16px;
   padding: 0 16px;
-  background: var(--wood);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  background: var(--topbar);
+  border-bottom: 2px solid var(--line);
   position: relative;
   z-index: 20;
 }
 .brand {
-  font-family: var(--marker);
+  font-family: var(--display);
+  font-weight: 700;
   font-size: 22px;
-  color: var(--gold);
+  color: var(--text);
   text-decoration: none;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Little radio-wave mark before the name. */
+.brand::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--coral) 0 4px, transparent 5px),
+    radial-gradient(circle, transparent 0 7px, var(--mustard) 7.5px 9px, transparent 9.5px),
+    radial-gradient(circle, transparent 0 10.5px, var(--teal) 11px 12.5px, transparent 13px);
+  flex: none;
 }
 .nav { display: flex; gap: 4px; }
 .nav a {
-  color: var(--cream);
+  color: var(--text);
   text-decoration: none;
-  font-size: 20px;
-  padding: 4px 12px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 18px;
+  padding: 4px 14px;
   border-radius: 999px;
+  border: 2px solid transparent;
+  transition: background-color 0.15s;
 }
-.nav a:hover { background: rgba(255, 255, 255, 0.08); }
-.nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); }
+.nav a:hover { background: color-mix(in srgb, var(--mustard) 35%, transparent); }
+.nav a[aria-current="page"] { background: var(--mustard); border-color: var(--ink); color: var(--ink); }
 
 .user { margin-left: auto; position: relative; }
 .user-btn {
@@ -182,24 +229,25 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   align-items: center;
   gap: 8px;
   background: none;
-  border: 0;
-  color: #fff;
-  font-size: 26px;
-  padding: 4px 8px;
-  border-radius: 10px;
+  border: 2px solid transparent;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
-.user-btn:hover { background: rgba(255, 255, 255, 0.08); }
-.user-btn svg { width: 30px; height: 30px; fill: #fff; }
+.user-btn:hover { background: color-mix(in srgb, var(--mustard) 35%, transparent); }
+.user-btn svg { width: 26px; height: 26px; fill: currentColor; }
 
-/* ---------- User menu (sketch 3) ---------- */
+/* ---------- User menu ---------- */
 .user-menu {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
   width: min(320px, calc(100vw - 32px));
-  background: var(--wood);
-  border: 2px solid var(--gold);
-  border-radius: 14px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
   padding: 8px;
   box-shadow: var(--shadow);
 }
@@ -211,31 +259,33 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   gap: 12px;
   background: none;
   border: 0;
-  color: var(--gold);
-  font-size: 26px;
+  color: var(--text);
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 17px;
   text-align: left;
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
 }
-.menu-item:hover { background: rgba(255, 255, 255, 0.08); }
+.menu-item:hover { background: color-mix(in srgb, var(--mustard) 30%, transparent); }
 .menu-item svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex: none;
   fill: none;
-  stroke: var(--gold);
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.menu-item svg .solid { fill: var(--gold); stroke: none; }
+.menu-item svg .solid { fill: currentColor; stroke: none; }
 .menu-item.appearance { cursor: default; }
 .menu-item.appearance:hover { background: none; }
 .theme-switch {
   display: flex;
   gap: 2px;
   padding: 3px;
-  border: 2px solid var(--gold);
+  border: 2px solid var(--line);
   border-radius: 999px;
 }
 .theme-switch button {
@@ -244,11 +294,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   border: 0;
   border-radius: 999px;
   padding: 4px 9px;
+  color: var(--text);
 }
-.theme-switch button svg { width: 22px; height: 22px; }
-.theme-switch button:hover { background: rgba(255, 255, 255, 0.1); }
-.theme-switch button[aria-pressed="true"] { background: var(--gold); }
-.theme-switch button[aria-pressed="true"] svg { stroke: var(--wood-dark); }
+.theme-switch button svg { width: 20px; height: 20px; }
+.theme-switch button:hover { background: color-mix(in srgb, var(--mustard) 30%, transparent); }
+.theme-switch button[aria-pressed="true"] { background: var(--mustard); color: var(--ink); }
+.theme-switch button[aria-pressed="true"] svg { stroke: var(--ink); }
 .user-btn span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .menu-account {
@@ -256,22 +307,23 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   flex-direction: column;
   padding: 6px 12px 10px;
   margin-bottom: 4px;
-  border-bottom: 1px solid rgba(216, 152, 30, 0.35);
+  border-bottom: 2px dashed var(--line);
 }
-.menu-account-label { font-size: 16px; color: var(--cream); opacity: 0.75; }
+.menu-account-label { font-size: 14px; color: var(--muted); }
 .menu-account-email {
-  font-size: 22px;
-  color: var(--gold-soft);
+  font-size: 17px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .menu-item.account-login {
   margin-bottom: 4px;
-  border: 2px solid var(--gold);
-  color: var(--gold-soft);
+  background: var(--coral);
+  color: var(--ink);
+  border: 2px solid var(--ink);
 }
-.menu-item.logout { border-top: 1px solid rgba(216, 152, 30, 0.35); margin-top: 4px; padding-top: 10px; }
+.menu-item.logout { border-top: 2px dashed var(--line); margin-top: 4px; padding-top: 10px; border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
 
 /* ---------- Globe page layout (sketch 1) ---------- */
 .globe-layout {
@@ -631,12 +683,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   bottom: 24px;
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
-  background: #241204;
+  background: var(--ink);
   color: var(--cream);
-  border: 2px solid var(--gold);
-  border-radius: 12px;
-  padding: 10px 18px;
-  font-size: 20px;
+  border: 2px solid var(--mustard);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 17px;
   box-shadow: var(--shadow);
   z-index: 100;
 }
@@ -649,20 +703,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   justify-content: center;
   padding: 32px 16px;
   background:
-    radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.08), transparent 55%),
-    radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.25), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 7px),
-    linear-gradient(135deg, var(--wood-light), var(--wood) 55%, var(--wood-light));
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--coral) 22%, transparent), transparent 40%),
+    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--teal) 25%, transparent), transparent 45%),
+    var(--bg);
 }
 .auth-card {
   width: min(420px, 100%);
-  background: var(--paper);
-  color: var(--paper-text);
-  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius);
   padding: 24px 28px 22px;
   box-shadow: var(--shadow);
-  border: 2px dashed var(--field-border);
-  outline: 8px solid var(--paper);
+  border: 2px solid var(--ink);
 }
 .auth-tabs {
   display: grid;
@@ -670,65 +722,69 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   margin-bottom: 18px;
 }
 .auth-tab {
-  border: 0;
+  border: 2px solid transparent;
   border-radius: 999px;
   padding: 6px 0;
   background: none;
-  color: var(--paper-text);
-  font-size: 20px;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 17px;
 }
-.auth-tab[aria-pressed="true"] { background: var(--gold); color: var(--wood-dark); }
-.auth-card h1 {
-  font-family: var(--marker);
-  font-weight: normal;
-  font-size: 34px;
-  margin: 0;
-  color: var(--paper-text);
-}
-.auth-sub { margin: 2px 0 18px; font-size: 19px; color: var(--paper-muted); }
-.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-size: 19px; }
+.auth-tab[aria-pressed="true"] { background: var(--mustard); color: var(--ink); border-color: var(--ink); }
+.auth-card h1 { font-size: 30px; margin: 0; }
+.auth-sub { margin: 2px 0 18px; font-size: 16px; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-size: 15px; font-weight: 700; }
 .field input {
   font: inherit;
-  font-size: 20px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 2px solid var(--field-border);
+  font-weight: 400;
+  font-size: 17px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
   background: var(--field-bg);
-  color: var(--paper-text);
+  color: var(--text);
 }
-.field input:focus { outline: 3px solid var(--gold-soft); outline-offset: 1px; border-color: var(--gold); }
-.field-hint { margin: -8px 0 12px; font-size: 16px; color: var(--paper-muted); }
+.field input:focus { outline: 3px solid var(--mustard); outline-offset: 1px; border-color: var(--ink); }
+.field-hint { margin: -8px 0 12px; font-size: 14px; color: var(--muted); }
 .form-error {
   margin: 0 0 14px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--error-bg);
   color: var(--error-text);
-  font-size: 18px;
+  font-size: 15px;
 }
 .auth-submit {
   width: 100%;
-  border: 0;
+  border: 2px solid var(--ink);
   border-radius: 999px;
   padding: 10px 0;
-  font-size: 22px;
-  background: var(--submit-bg);
-  color: var(--submit-text);
+  font-size: 19px;
+  font-weight: 600;
+  background: var(--coral);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
-.auth-submit:hover { filter: brightness(1.15); }
+.auth-submit:hover { background: color-mix(in srgb, var(--coral) 85%, #fff); }
+.auth-submit:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .auth-submit:disabled { opacity: 0.6; cursor: progress; }
-.auth-switch { margin: 14px 0 0; text-align: center; font-size: 18px; color: var(--paper-muted); }
+.auth-switch { margin: 14px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
 .link-btn {
   background: none;
   border: 0;
   padding: 0;
+  font-family: inherit;
   font-size: inherit;
-  color: var(--paper-text);
+  font-weight: 700;
+  color: var(--text);
   text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 2px;
 }
 
 /* ---------- Small screens ---------- */

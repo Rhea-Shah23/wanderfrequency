@@ -44,10 +44,10 @@
   // All map colors come from CSS variables, so light/dark are defined in one place (style.css).
   function mapColors() {
     return {
-      ocean: WF.cssVar("--ocean"),
-      land: WF.cssVar("--land"),
-      border: WF.cssVar("--border"),
-      atmosphere: WF.cssVar("--atmosphere"),
+      ocean: WF.cssColor("--ocean"),
+      land: WF.cssColor("--land"),
+      border: WF.cssColor("--border"),
+      atmosphere: WF.cssColor("--atmosphere"),
     };
   }
 
