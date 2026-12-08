@@ -159,7 +159,7 @@ def test_recommend_returns_a_station_with_a_reason(client):
     assert res.status_code == 200
     body = res.json()
     assert body["id"] == 3  # jazz, but not Japan again; the dead French station is skipped
-    assert body["reason"] == "More jazz, from Brazil"
+    assert body["reason"] == "More jazz"
     assert set(body) == {"id", "name", "country", "genres", "latitude", "longitude", "reason"}
 
 
@@ -195,7 +195,7 @@ def test_recommend_uses_the_logged_in_users_stamps(client):
     for _ in range(20):
         body = client.get("/api/recommend", params={"station_id": 4}).json()
         assert body["country"] == "Japan"
-        assert body["reason"] == "A new stamp: Japan"
+        assert body["reason"] == "New country for your passport"
 
 
 def test_recommend_returns_204_when_no_other_station_exists(client):

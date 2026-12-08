@@ -119,11 +119,12 @@ def _reason(chosen: Station, current: Station | None, owned: Owned) -> str:
         set(_clean_genres(chosen.genres)) & set(_clean_genres(current.genres))
         if current else set()
     )
+    # The card already shows the station's country, so the reason doesn't repeat it.
     if shared:
-        return f"More {sorted(shared)[0]}, from {chosen.country or 'somewhere new'}"
+        return f"More {sorted(shared)[0]}"
     country = (chosen.country or "").strip()
     if country and country not in owned.countries:
-        return f"A new stamp: {country}"
+        return "New country for your passport"
     return "Somewhere you haven't been this session"
 
 
