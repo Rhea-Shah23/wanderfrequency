@@ -1,14 +1,35 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Generator
 
 from fastapi import Depends, FastAPI
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db import SessionLocal
+from app import models  # noqa: F401  (registers the tables on Base)
+from app.auth import router as auth_router
+from app.db import Base, SessionLocal, engine
 from app.models import Station
+from app.stamps import router as stamps_router
+from app.stations import router as stations_router
 
-app = FastAPI(title="Wander Frequency API")
+# The repo's frontend/ folder (server/app/main.py -> repo root -> frontend).
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create any missing tables (users, login_sessions, ...) when the server starts.
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(title="Wander Frequency API", lifespan=lifespan)
+app.include_router(auth_router)
+app.include_router(stamps_router)
+app.include_router(stations_router)
 
 
 # ---------------------------------------------------------------------------
@@ -82,3 +103,10 @@ def get_station_points(db: DB) -> StationsResponse:
             for s in rows
         ]
     )
+
+
+# Serve the website itself (index.html, passport.html, login.html, css/, js/).
+# Mounted last so every /api route above takes priority. Pages and API share one
+# origin, which is what lets the login cookie work without any CORS setup.
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

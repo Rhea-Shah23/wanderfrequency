@@ -39,28 +39,24 @@
       </div>
     </div>
 
-    <div class="book" id="book">
+    <div class="book" id="book" hidden>
       <div class="page page-left" id="pageLeft"></div>
       <div class="page page-right" id="pageRight"></div>
     </div>
 
-    <p class="empty" id="emptyMsg" hidden>
-      No stamps yet. <a href="index.html">Head to the globe</a> and listen to a station for 30 seconds to earn your first one.
-    </p>
+    <p class="empty" id="emptyMsg" hidden></p>
 
     <div class="passport-foot">
-      <div class="pager">
+      <div class="pager" id="pager" hidden>
         <button class="ghost-btn" id="prevBtn" aria-label="Previous pages">&larr;</button>
         <span id="pageLabel"></span>
         <button class="ghost-btn" id="nextBtn" aria-label="Next pages">&rarr;</button>
       </div>
-      <button class="ghost-btn" id="clearBtn">Clear passport (testing)</button>
     </div>
   </main>
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="js/data.js"></script>
   <script src="js/common.js"></script>
   <script src="js/passport.js"></script>
 </body>

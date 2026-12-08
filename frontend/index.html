@@ -50,6 +50,7 @@
           <p class="station-name" id="cardName">Station name</p>
           <p class="station-meta" id="cardMeta"></p>
           <canvas id="wave" class="wave" aria-hidden="true"></canvas>
+          <p class="station-status" id="cardStatus" hidden></p>
           <div class="card-controls">
             <button id="playBtn" class="play-btn">&#9654; Play</button>
             <button id="nextBtn" class="ghost-btn">Next station</button>
@@ -57,7 +58,7 @@
           <div class="stamp-progress">
             <div class="mini-stamp" id="miniStamp" aria-hidden="true"></div>
             <div class="stamp-progress-text">
-              <p id="stampText">Listen for 30s to earn this stamp</p>
+              <p id="stampText">Listen for 30s to collect this station's stamps</p>
               <div class="bar"><div class="bar-fill" id="stampBar"></div></div>
             </div>
           </div>
@@ -69,6 +70,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/common.js"></script>
   <script src="js/globe.js"></script>

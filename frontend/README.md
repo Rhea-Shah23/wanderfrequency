@@ -5,25 +5,33 @@ stations come from `js/data.js` and playback is simulated.
 
 ## Run it
 
+The whole site (pages + API, so login works) runs from the FastAPI server:
+
 ```bash
-cd frontend
-python -m http.server 8000
+cd server
+.venv\Scripts\activate          # Windows (Mac/Linux: source .venv/bin/activate)
+uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000. Add `?fast` (http://localhost:8000/?fast) to earn stamps after 5 seconds instead of 30.
+Open http://localhost:8000. Add `?fast` to the globe page to earn stamps after 5 seconds instead of 30.
+API docs are at http://localhost:8000/docs.
+
+(`py -m http.server` inside `frontend/` still shows the pages, but login won't work there.)
 
 ## What's here
 
 | File | What it does |
 |---|---|
-| `index.html` + `js/globe.js` | Globe page: MapLibre globe with clustered station dots, click anywhere to tune to the nearest station, station card with play/pause, waveform, "Next station", and a 30-second stamp timer |
-| `passport.html` + `js/passport.js` | Passport page: stamps scattered across a two-page spread, Places / Genres toggle, paging |
-| `js/common.js` | Stamp storage (localStorage for now), stamp drawing, user menu, light/dark theme, toasts |
-| `js/data.js` | Fake stations shaped like `GET /api/stations/points`, plus demo stamps |
+| `index.html` + `js/globe.js` | Globe page: stations from `GET /api/stations/points`, click to tune to the nearest one, real audio from `GET /api/stations/{id}` (hls.js for `.m3u8`), and after 30s of actual sound, `POST /api/stamps` |
+| `passport.html` + `js/passport.js` | Your stamps from `GET /api/stamps`: Places (country stamps) and Genres tabs, paging |
+| `login.html` + `js/login.js` | Log in / sign up page; returns to the page you came from |
+| `js/common.js` | Stamps (loaded per account), how each stamp looks, user menu, light/dark theme, toasts |
+| `js/data.js` | Demo stations, shown only when the API has no stations yet (before the import runs) |
 | `css/style.css` | All styles |
 
-## Hooking up the backend later
+## Good to know
 
-- `js/globe.js`: replace `STATIONS` with a fetch to `GET /api/stations/points`, and `nextStation()` with `GET /api/recommend`.
-- `js/common.js`: `getStamps()` → `GET /api/stamps`, `awardStamp()` → `POST /api/stamps`.
-- `js/globe.js` `play()` / `stop()`: point an `<audio>` element at `station.streamUrl` (hls.js for `.m3u8`), count only time between `playing` and `pause`/`waiting`, and add the 10-second startup timeout.
+- Stamps need you to be logged in. Logged out, you can still listen.
+- The 30-second timer only counts while sound is actually playing (not while buffering).
+- A stream that doesn't start within 10 seconds shows "This station isn't responding".
+- If the station import hasn't run, the globe shows demo stations with simulated audio.
