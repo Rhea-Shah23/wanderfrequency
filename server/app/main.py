@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -28,6 +29,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Wander Frequency API", lifespan=lifespan)
+# The globe loads every station's point at once (about 3.7 MB of JSON for ~20k
+# stations); gzip cuts that several-fold. Small responses are left alone.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(auth_router)
 app.include_router(stamps_router)
 app.include_router(stations_router)
