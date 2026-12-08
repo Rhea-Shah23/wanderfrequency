@@ -141,22 +141,35 @@
       clusterMaxZoom: 4,
     });
 
+    // Illustrated look: soft mustard glow under every station, little glowing
+    // dots, plump coral clusters. Colors come from the CSS palette.
+    const ink = WF.cssColor("--ink");
+    const cream = WF.cssColor("--cream");
+    map.addLayer({
+      id: "glow", type: "circle", source: "stations",
+      paint: {
+        "circle-color": WF.cssColor("--mustard"),
+        "circle-opacity": 0.45,
+        "circle-blur": 1,
+        "circle-radius": ["case", ["has", "point_count"],
+          ["step", ["get", "point_count"], 18, 10, 22, 100, 26, 1000, 30], 11],
+      },
+    });
     map.addLayer({
       id: "clusters", type: "circle", source: "stations", filter: ["has", "point_count"],
       paint: {
-        "circle-color": "#f0c35a",
-        "circle-opacity": 0.9,
-        "circle-stroke-color": "#241204",
-        "circle-stroke-width": 1.5,
-        "circle-radius": ["step", ["get", "point_count"], 10, 10, 14, 100, 18, 1000, 22],
+        "circle-color": WF.cssColor("--coral"),
+        "circle-stroke-color": ink,
+        "circle-stroke-width": 2,
+        "circle-radius": ["step", ["get", "point_count"], 9, 10, 12, 100, 15, 1000, 18],
       },
     });
     map.addLayer({
       id: "points", type: "circle", source: "stations", filter: ["!", ["has", "point_count"]],
       paint: {
-        "circle-color": "#ffd25a",
-        "circle-radius": 6,
-        "circle-stroke-color": "#241204",
+        "circle-color": WF.cssColor("--mustard"),
+        "circle-radius": 5,
+        "circle-stroke-color": ink,
         "circle-stroke-width": 1.5,
       },
     });
@@ -164,10 +177,10 @@
       id: "selected", type: "circle", source: "stations",
       filter: onlyStation(current ? current.id : null),
       paint: {
-        "circle-color": "#e02424",
-        "circle-radius": 9,
-        "circle-stroke-color": "#ffffff",
-        "circle-stroke-width": 2,
+        "circle-color": WF.cssColor("--coral"),
+        "circle-radius": 8,
+        "circle-stroke-color": cream,
+        "circle-stroke-width": 3,
       },
     });
 
@@ -178,7 +191,7 @@
       paint: {
         "circle-color": "rgba(0,0,0,0)",
         "circle-radius": 11,
-        "circle-stroke-color": "#2a9d8f",
+        "circle-stroke-color": WF.cssColor("--teal"),
         "circle-stroke-width": 3,
       },
     });
@@ -267,7 +280,7 @@
 
     if (map.getLayer("selected")) map.setFilter("selected", onlyStation(station.id));
     if (pin) pin.remove();
-    pin = new maplibregl.Marker({ color: "#b51d1d" }).setLngLat([station.longitude, station.latitude]).addTo(map);
+    pin = new maplibregl.Marker({ color: WF.cssColor("--coral") }).setLngLat([station.longitude, station.latitude]).addTo(map);
     map.flyTo({ center: [station.longitude, station.latitude], zoom: Math.max(map.getZoom(), 2.4), duration: 1400 });
 
     card.hidden = false;
