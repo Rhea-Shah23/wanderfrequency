@@ -322,7 +322,8 @@
   function renderMiniStamp(pop) {
     const country = countryOf(current);
     if (!country) { miniStamp.replaceChildren(); return; }
-    miniStamp.replaceChildren(WF.stampEl(WF.stampLook("country", country)));
+    const owned = WF.getStamps().find((st) => st.kind === "country" && st.value === country);
+    miniStamp.replaceChildren(WF.stampEl(WF.stampLook("country", country), owned && owned.earned_at));
     miniStamp.classList.toggle("locked", !WF.hasStamp("country", country));
     miniStamp.classList.remove("pop");
     if (pop) {

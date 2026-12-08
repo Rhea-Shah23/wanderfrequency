@@ -49,26 +49,6 @@
   --error-text: var(--ink);
 }
 
-/* TEMPORARY: old token names still used by the globe, card and passport rules,
-   mapped onto the new palette until those sections are restyled. */
-:root {
-  --hand: var(--body);
-  --marker: var(--display);
-  --wood: var(--bg);
-  --wood-light: var(--bg);
-  --wood-dark: var(--ink);
-  --cover-ink: var(--text);
-  --gold: var(--accent-text);
-  --gold-soft: var(--mustard);
-  --hint-bg: var(--ink);
-  --hint-text: var(--cream);
-  --card-edge: var(--ink);
-  --card: var(--surface);
-  --card-text: var(--text);
-  --btn-bg: var(--ink);
-  --btn-text: var(--cream);
-}
-
 /* Night radio: the same accents on ink. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -605,185 +585,142 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) scale(0.3);
+  transform: translate(-50%, -50%) scale(0.36) rotate(-6deg);
 }
-.mini-stamp.locked .stamp-wrap { filter: grayscale(1) opacity(0.4); }
-.mini-stamp.pop .stamp-wrap { animation: pop 0.6s ease-out; }
-@keyframes pop {
-  0% { transform: translate(-50%, -50%) scale(0.3); }
-  45% { transform: translate(-50%, -50%) scale(0.45) rotate(-8deg); }
-  100% { transform: translate(-50%, -50%) scale(0.3); }
+.mini-stamp.locked .stamp-wrap { filter: grayscale(1); opacity: 0.35; }
+/* Earned just now: the stamp thuds down onto the card. */
+.mini-stamp.pop .stamp-wrap { animation: mini-press 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+@keyframes mini-press {
+  0% { transform: translate(-50%, -50%) scale(0.7) rotate(-14deg); opacity: 0; }
+  60% { transform: translate(-50%, -50%) scale(0.33) rotate(-5deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.36) rotate(-6deg); }
 }
 
-/* ---------- Stamps (sketch 2) ---------- */
-.stamp-wrap { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+/* ---------- Stamps: rubber ink on paper ---------- */
+.ink-coral { --stamp: color-mix(in srgb, var(--coral) 55%, var(--ink)); }
+.ink-teal { --stamp: color-mix(in srgb, var(--teal) 55%, var(--ink)); }
+.ink-mustard { --stamp: color-mix(in srgb, var(--mustard) 40%, var(--ink)); }
+.ink-ink { --stamp: var(--ink); }
 
-.stamp .face {
-  position: relative;
+.stamp-wrap { transform-origin: center; }
+.stamp {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  color: var(--ink, #111);
-  font-size: 23px;
-  line-height: 1.05;
-}
-.stamp .label { position: relative; z-index: 1; display: flex; flex-direction: column; }
-.stamp .label.long { font-size: 18px; }
-.stamp .label.xlong { font-size: 14px; }
-.stamp.perf.pat-band .label.long { font-size: 22px; }
-.stamp.perf.pat-band .label.xlong { font-size: 17px; }
-
-/* Round, soft-edged (Tokyo) */
-.stamp.circle .face {
-  width: 124px;
-  height: 124px;
-  border-radius: 50%;
-  border: 2px solid #f4ebe8;
-  background: radial-gradient(circle, var(--c) 30%, color-mix(in srgb, var(--c) 55%, #fff) 62%, #fff 74%);
-}
-
-/* Perforated postage stamp (Kyushu, Berlin) */
-.stamp.perf {
-  padding: 9px;
-  background: #fff;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle 5px at center, #0000 95%, #000) -7px -7px / 14px 14px;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle 5px at center, #0000 95%, #000) -7px -7px / 14px 14px;
-}
-.stamp.perf .face { width: 150px; min-height: 120px; padding: 10px; background-color: var(--c); }
-
-.stamp.perf.pat-blossom .face {
-  min-height: 160px;
-  align-items: flex-end;
-  padding-bottom: 14px;
-  background-image:
-    radial-gradient(circle at 18% 16%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 80% 20%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 46% 38%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 15% 70%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 84% 64%, #d9708f 0 5px, transparent 6px);
-}
-.stamp.perf.pat-band .face {
-  width: 210px;
-  min-height: 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  background: #fff;
-}
-.stamp.perf.pat-band .label { flex-direction: row; gap: 4px; justify-content: flex-start; font-size: 28px; }
-.stamp.perf.pat-band .face::after {
-  content: "";
-  height: 30px;
-  border-radius: 6px;
-  background: var(--c);
-}
-
-/* Oval with a scribbled blob (Juneau) */
-.stamp.oval .face {
-  width: 184px;
-  height: 112px;
-  border-radius: 50%;
-  background: #fff;
-}
-.stamp.oval .face::before {
-  content: "";
-  position: absolute;
-  inset: 12px 16px;
-  background: var(--c);
-  border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
-}
-
-/* Tall oval with a leaf/lens (Cancún) */
-.stamp.tall .face {
-  width: 86px;
-  height: 172px;
-  border-radius: 50%;
-  background: #fff;
-}
-.stamp.tall .face::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 12px;
-  bottom: 12px;
-  width: 24px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: var(--c);
-}
-.stamp.tall .face::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 48px;
-  height: 56px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--c);
-}
-.stamp.tall .label {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 19px;
-  flex-direction: row;
   gap: 2px;
+  color: var(--stamp);
+  border: 3px solid var(--stamp);
+  /* Inner ring, like a real rubber stamp. */
+  box-shadow: inset 0 0 0 3px var(--paper, var(--cream)), inset 0 0 0 4.5px var(--stamp);
+  background: color-mix(in srgb, var(--stamp) 6%, transparent);
+  text-align: center;
+  font-family: var(--display);
+  text-transform: uppercase;
+  opacity: 0.92;
+  /* Slightly uneven ink. */
+  -webkit-mask: radial-gradient(circle at 30% 20%, #000 60%, #000c 100%);
+  mask: radial-gradient(circle at 30% 20%, #000 60%, #000c 100%);
+}
+.stamp.round { width: 132px; height: 132px; border-radius: 50%; padding: 14px; }
+.stamp.rect { width: 172px; min-height: 104px; border-radius: 10px; padding: 12px 14px; }
+.stamp-top, .stamp-date {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.stamp-top::before, .stamp-top::after { content: " \2605 "; font-size: 8px; vertical-align: 2px; } /* little stars */
+.stamp .label {
+  /* --len is the longest word's length (set in common.js). */
+  font-size: clamp(11px, calc(150px / var(--len, 6)), 22px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  overflow-wrap: break-word;
+}
+.stamp.rect .label { font-size: clamp(11px, calc(215px / var(--len, 6)), 22px); }
+.stamp-date {
+  padding-top: 3px;
+  border-top: 1.5px dashed var(--stamp);
 }
 
 /* ---------- Passport page ---------- */
-.passport-main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+.passport-main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 40px; }
 .passport-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
-.passport-head h1 { font-family: var(--marker); font-weight: normal; color: var(--gold); font-size: 40px; margin: 0; }
-.passport-head p { margin: 4px 0 0; font-size: 20px; }
+.passport-head h1 { font-size: 36px; margin: 0; }
+.passport-head p { margin: 2px 0 0; font-size: 16px; color: var(--muted); font-weight: 600; }
 
-.tabs { display: flex; gap: 6px; }
+.tabs { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .tab {
   background: transparent;
-  color: var(--cream);
-  border: 2px solid var(--gold);
+  color: var(--text);
+  border: 2px solid transparent;
   border-radius: 999px;
-  padding: 4px 16px;
-  font-size: 19px;
+  padding: 5px 18px;
+  font-weight: 500;
+  font-size: 16px;
 }
-.tab[aria-pressed="true"] { background: var(--gold); color: var(--wood-dark); }
+.tab:hover { background: color-mix(in srgb, var(--mustard) 30%, transparent); }
+.tab[aria-pressed="true"] { background: var(--mustard); color: var(--ink); border-color: var(--ink); }
 
+/* The open passport: deep teal cover peeking around two cream pages. */
 .book {
+  --paper: color-mix(in srgb, var(--cream) 70%, #fff);
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 20% 30%, rgba(255, 255, 255, 0.07), transparent 55%),
-    radial-gradient(ellipse at 80% 75%, rgba(255, 255, 255, 0.05), transparent 55%),
-    linear-gradient(135deg, var(--wood-light), var(--wood) 50%, var(--wood-light));
-}
-.book::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 48px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.3), transparent);
-  pointer-events: none;
+  padding: 10px;
+  border-radius: 22px;
+  background: var(--cover);
+  border: 2px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink), var(--shadow);
 }
 .book[hidden] { display: none; }
-.page { position: relative; min-height: 600px; }
+.page {
+  position: relative;
+  min-height: 600px;
+  color: var(--ink);
+  overflow: hidden;
+  background:
+    /* faint security-print waves */
+    repeating-radial-gradient(circle at 50% 120%, transparent 0 14px, color-mix(in srgb, var(--teal) 10%, transparent) 14px 15px),
+    var(--paper);
+}
+.page-left { border-radius: 14px 4px 4px 14px; box-shadow: inset -14px 0 18px -14px color-mix(in srgb, var(--ink) 35%, transparent); }
+.page-right { border-radius: 4px 14px 14px 4px; box-shadow: inset 14px 0 18px -14px color-mix(in srgb, var(--ink) 35%, transparent); }
+/* Stitched gutter down the middle. */
+.book::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 50%;
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  pointer-events: none;
+}
+/* Running header and page number on each page. */
+.page::before {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  right: 18px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--ink) 60%, var(--paper));
+}
+.page-left::before { content: "PASSPORT \00b7  WANDER FREQUENCY"; }
+.page-right::before { content: "VISAS \00b7  STAMPS"; text-align: right; }
 
 .page .stamp-wrap {
   position: absolute;
@@ -791,22 +728,54 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   transform: scale(calc(var(--s, 1) * var(--h, 1))) rotate(var(--rot, 0deg));
   transition: transform 0.15s;
 }
-.page .stamp-wrap:hover { --h: 1.06; z-index: 2; }
+.page .stamp-wrap:hover { --h: 1.05; z-index: 2; }
 
-.empty { text-align: center; font-size: 22px; padding: 60px 16px; }
-.empty a { color: var(--gold-soft); }
+/* New since your last visit: pressed onto the page one by one. */
+.stamp-wrap.pressed .stamp { animation: stamp-press 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2) var(--delay, 0s) both; }
+@keyframes stamp-press {
+  0% { transform: scale(1.7) translateY(-12px); opacity: 0; }
+  60% { transform: scale(0.94); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.92; }
+}
+
+.empty {
+  max-width: 460px;
+  margin: 30px auto;
+  text-align: center;
+  font-size: 18px;
+  padding: 36px 24px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.empty a { color: var(--text); font-weight: 700; text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
 
 .passport-foot {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-top: 16px;
-  font-size: 19px;
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 600;
 }
-.pager { display: flex; align-items: center; gap: 10px; }
+.pager { display: flex; align-items: center; gap: 12px; }
 .pager[hidden] { display: none; }
+.ghost-btn {
+  min-width: 42px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 17px;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.ghost-btn:hover { background: color-mix(in srgb, var(--mustard) 35%, var(--surface)); }
+.ghost-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.ghost-btn:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: 0 3px 0 var(--ink); }
 
 /* ---------- Toast ---------- */
 .toast {
@@ -940,8 +909,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .station-card::before { display: none; }
   .map-hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 32px); }
 
-  .book { grid-template-columns: 1fr; }
-  .book::before { display: none; }
-  .page { min-height: 470px; --s: 0.68; }
-  .page-right { border-top: 2px dashed rgba(0, 0, 0, 0.25); }
+  .book { grid-template-columns: 1fr; gap: 8px; }
+  .book::after { display: none; }
+  .page { min-height: 470px; --s: 0.72; }
+  .page-left, .page-right { border-radius: 14px; box-shadow: none; }
 }
