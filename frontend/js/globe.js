@@ -84,6 +84,13 @@
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
+  // Filter for the single-station highlight layers (selected, suggested).
+  // Clusters have no id, so without the "has point_count" check, ["get","id"] == null
+  // would match every cluster whenever nothing is selected.
+  function onlyStation(id) {
+    return ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], id ?? null]];
+  }
+
   function toGeoJSON(list) {
     return {
       type: "FeatureCollection",
@@ -145,7 +152,7 @@
     });
     map.addLayer({
       id: "selected", type: "circle", source: "stations",
-      filter: ["==", ["get", "id"], current ? current.id : null],
+      filter: onlyStation(current ? current.id : null),
       paint: {
         "circle-color": "#e02424",
         "circle-radius": 9,
@@ -234,7 +241,7 @@
     renderMiniStamp(false);
     updateProgress();
 
-    if (map.getLayer("selected")) map.setFilter("selected", ["==", ["get", "id"], station.id]);
+    if (map.getLayer("selected")) map.setFilter("selected", onlyStation(station.id));
     if (pin) pin.remove();
     pin = new maplibregl.Marker({ color: "#b51d1d" }).setLngLat([station.longitude, station.latitude]).addTo(map);
     map.flyTo({ center: [station.longitude, station.latitude], zoom: Math.max(map.getZoom(), 2.4), duration: 1400 });
@@ -281,7 +288,7 @@
     current = null;
     $("mapHint").hidden = false;
     if (pin) { pin.remove(); pin = null; }
-    if (map.getLayer("selected")) map.setFilter("selected", ["==", ["get", "id"], null]);
+    if (map.getLayer("selected")) map.setFilter("selected", onlyStation(null));
   }
 
   function setStatus(msg) {
