@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Generator
+from typing import Annotated
 
 from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app import models  # noqa: F401  (registers the tables on Base)
 from app.auth import router as auth_router
-from app.db import Base, SessionLocal, engine
+from app.db import Base, engine, get_db
 from app.models import Station
 from app.stamps import router as stamps_router
 from app.stations import router as stations_router
@@ -37,14 +37,8 @@ app.include_router(stations_router)
 # ---------------------------------------------------------------------------
 
 
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
+# get_db lives in app.db so every router shares one dependency; tests override
+# it once. Re-exported here because tests/test_stations.py imports it from main.
 DB = Annotated[Session, Depends(get_db)]
 
 
