@@ -406,6 +406,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
 .ghost-btn:hover { background: rgba(255, 255, 255, 0.12); }
 .ghost-btn:disabled { opacity: 0.35; cursor: default; }
 
+.volume { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 14px; }
+.volume input { width: 80px; accent-color: #d8981e; }
+.up-next { margin: 8px 0 0; font-size: 15px; opacity: 0.85; }
+.up-next b { font-weight: normal; text-decoration: underline; }
 .stamp-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .stamp-progress-text { flex: 1; }
 .stamp-progress-text p { margin: 0 0 4px; font-size: 16px; }

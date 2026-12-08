@@ -4,6 +4,8 @@
 // Stations: GET /api/stations/points (falls back to DEMO_STATIONS from data.js).
 // Stream URL: GET /api/stations/{id} for the station you pick.
 // Stamps: POST /api/stamps after LISTEN_SECONDS of actual sound.
+// Next station: GET /api/recommend (falls back to a random unplayed station).
+// Dead streams: POST /api/stations/{id}/report-failure so the server can check them.
 
 (function () {
   // Add ?fast to the URL to earn stamps after 5s instead of 30s (handy for demos).
@@ -34,7 +36,9 @@
   let level = 0;            // waveform loudness, eases between 0 and 1
   let pin = null;           // red map pin
   let startTimer = null;
-  const played = new Set();
+  const played = new Set();   // station ids heard this session (sent to /api/recommend)
+  let suggestion = null;      // the suggested next station, shown on the card
+  let lastFailed = false;     // the current station's stream failed to start
 
   // ---------- map ----------
   // All map colors come from CSS variables, so light/dark are defined in one place (style.css).
@@ -103,14 +107,20 @@
   }
 
   // ---------- stations ----------
+  let demoReason = "";
   async function fetchStations() {
     try {
       const res = await fetch("/api/stations/points");
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.stations) && data.stations.length) return data.stations;
+        demoReason = "Demo stations · real ones appear once the station import has run";
+      } else {
+        demoReason = `Couldn't load stations (server error ${res.status}) · showing demo stations`;
       }
-    } catch (e) { /* no API: fall through to demo stations */ }
+    } catch (e) {
+      demoReason = "Couldn't reach the station server · showing demo stations";
+    }
     demoMode = true;
     return DEMO_STATIONS;
   }
@@ -119,7 +129,7 @@
     stations = list;
     const source = map.getSource && map.getSource("stations");
     if (source) source.setData(toGeoJSON(stations));
-    if (demoMode) $("mapHint").textContent = "Demo stations · real ones appear once the station import has run";
+    if (demoMode) $("mapHint").textContent = demoReason;
   });
 
   map.on("load", () => {
@@ -158,6 +168,18 @@
         "circle-radius": 9,
         "circle-stroke-color": "#ffffff",
         "circle-stroke-width": 2,
+      },
+    });
+
+    // Ring around the suggested next station.
+    map.addLayer({
+      id: "suggested", type: "circle", source: "stations",
+      filter: onlyStation(suggestion ? suggestion.id : null),
+      paint: {
+        "circle-color": "rgba(0,0,0,0)",
+        "circle-radius": 11,
+        "circle-stroke-color": "#2a9d8f",
+        "circle-stroke-width": 3,
       },
     });
 
@@ -224,8 +246,10 @@
     current = station;
     listened = 0;
     earnState = "idle";
+    lastFailed = false;
     played.add(station.id);
     setStatus("");
+    showSuggestion(null);
 
     const country = countryOf(station);
     const genres = (station.genres || []).slice(0, 3).join(" · ");
@@ -256,6 +280,7 @@
       if (token === selectToken) streamUrl = url;
     });
 
+    loadSuggestion(station, token);
     if (keepPlaying) play();
   }
 
@@ -289,6 +314,7 @@
     $("mapHint").hidden = false;
     if (pin) { pin.remove(); pin = null; }
     if (map.getLayer("selected")) map.setFilter("selected", onlyStation(null));
+    showSuggestion(null);
   }
 
   function setStatus(msg) {
@@ -409,8 +435,30 @@
 
   function failed() {
     stop();
-    setStatus("This station isn't responding. Try Next station.");
+    lastFailed = true;
+    setStatus(suggestion
+      ? `This station isn't responding. Press Next station to try ${suggestion.name}.`
+      : "This station isn't responding. Try Next station.");
+    reportFailure(current);
   }
+
+  // Tell the server, which checks the stream itself and hides it after repeated failures.
+  function reportFailure(station) {
+    if (!station || demoMode || station.id < 0) return;
+    fetch(`/api/stations/${station.id}/report-failure`, { method: "POST" }).catch(() => {});
+  }
+
+  // ---------- volume ----------
+  const volume = $("volume");
+  try {
+    const saved = parseFloat(localStorage.getItem("wf_volume"));
+    if (saved >= 0 && saved <= 1) volume.value = String(saved);
+  } catch (e) { /* storage blocked: keep default */ }
+  audio.volume = parseFloat(volume.value);
+  volume.addEventListener("input", () => {
+    audio.volume = parseFloat(volume.value);
+    try { localStorage.setItem("wf_volume", volume.value); } catch (e) { /* ignore */ }
+  });
 
   // ---------- stamps ----------
   async function earn() {
@@ -454,14 +502,56 @@
     WF.toast(`New stamp${fresh.length === 1 ? "" : "s"}! ${parts.join(" + ")} added to your passport`);
   }
 
-  function nextStation() {
-    // Stand-in for GET /api/recommend: random station that hasn't been played yet.
-    let pool = stations.filter((s) => !played.has(s.id) && s !== current);
-    if (!pool.length) {
-      played.clear();
-      pool = stations.filter((s) => s !== current);
+  // ---------- suggested next station ----------
+  // Offline fallback (demo stations, or the API is down): a random unplayed station.
+  function localSuggestion(station) {
+    let pool = stations.filter((s) => !played.has(s.id) && s.id !== station.id);
+    if (!pool.length) pool = stations.filter((s) => s.id !== station.id);
+    if (!pool.length) return null;
+    return { ...pool[Math.floor(Math.random() * pool.length)], reason: "" };
+  }
+
+  async function fetchSuggestion(station) {
+    if (demoMode || station.id < 0) return localSuggestion(station);
+    const params = new URLSearchParams({ station_id: station.id });
+    [...played].slice(-200).forEach((id) => params.append("played", id));
+    try {
+      const res = await fetch(`/api/recommend?${params}`, { credentials: "same-origin" });
+      if (res.status === 204) return null; // no other live station
+      if (res.ok) return await res.json();
+    } catch (e) { /* network error: fall back below */ }
+    return localSuggestion(station);
+  }
+
+  async function loadSuggestion(station, token) {
+    const next = await fetchSuggestion(station);
+    if (token !== selectToken) return; // you've moved on to another station
+    showSuggestion(next);
+    if (lastFailed && next) setStatus(`This station isn't responding. Press Next station to try ${next.name}.`);
+  }
+
+  function showSuggestion(next) {
+    suggestion = next;
+    const el = $("upNext");
+    if (next) {
+      const where = next.country ? WF.countryName(next.country) : "somewhere new";
+      el.replaceChildren("Up next: ", Object.assign(document.createElement("b"), { textContent: next.name }),
+        ` · ${where}` + (next.reason ? ` · ${next.reason}` : ""));
     }
-    if (pool.length) selectStation(pool[Math.floor(Math.random() * pool.length)]);
+    el.hidden = !next;
+    if (map.getLayer && map.getLayer("suggested")) {
+      map.setFilter("suggested", onlyStation(next ? next.id : null));
+    }
+  }
+
+  function nextStation() {
+    if (!current) return;
+    const next = suggestion || localSuggestion(current);
+    if (!next) { WF.toast("No other stations to try right now"); return; }
+    // After a failed stream, "Next" means "play something that works".
+    const autoplay = lastFailed;
+    selectStation(stations.find((s) => s.id === next.id) || next);
+    if (autoplay && !wantPlay) play();
   }
 
   playBtn.addEventListener("click", () => (wantPlay ? stop() : play()));

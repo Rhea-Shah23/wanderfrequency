@@ -54,7 +54,12 @@
           <div class="card-controls">
             <button id="playBtn" class="play-btn">&#9654; Play</button>
             <button id="nextBtn" class="ghost-btn">Next station</button>
+            <label class="volume" title="Volume">
+              <span aria-hidden="true">&#128264;</span>
+              <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+            </label>
           </div>
+          <p class="up-next" id="upNext" hidden></p>
           <div class="stamp-progress">
             <div class="mini-stamp" id="miniStamp" aria-hidden="true"></div>
             <div class="stamp-progress-text">
