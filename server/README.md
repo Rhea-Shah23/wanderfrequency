@@ -17,9 +17,14 @@ python3 -m venv .venv
 
 ## Layout
 
-- `app/main.py` – FastAPI app and routes
-- `app/db.py` – SQLAlchemy engine, session factory, declarative base
-- `app/models.py` – `Station`, `User`, `Stamp`
+- `app/main.py` – FastAPI app, `/api/health`, `/api/stations/points`, gzip, serves `../frontend`
+- `app/db.py` – SQLAlchemy engine (`WF_DATABASE_URL`), session factory, `get_db`
+- `app/models.py` – `Station`, `User`, `LoginSession`, `Stamp`
+- `app/auth.py` – sign up, log in, log out, `/api/auth/me` (session cookie)
+- `app/stations.py` – `GET /api/stations/{id}` (stream URL), `POST /api/stations/{id}/report-failure`
+- `app/stream_health.py` – server-side stream check; hides a station after 3 confirmed failures
+- `app/recommend.py` – `GET /api/recommend`: next-station suggestion (pure `suggest()` + route)
+- `app/stamps.py` – `GET`/`POST /api/stamps`: earn country and genre stamps
 - `app/radio_browser.py` – Radio Browser client and "usable station" filters
 - `app/import_stations.py` – nightly station import (below)
 - `scripts/radio_browser_spike.py` – data-quality spike (below)
@@ -37,8 +42,11 @@ upserts them into `stations` in `wanderfrequency.db`, creating missing tables
 first. Use `--database-url` to write somewhere else.
 
 - Rows are matched on `source_uuid`, so reruns are safe.
-- Genre tags are split on commas, lowercased and de-duplicated. Synonyms are not
-  merged.
+- Genre tags are split on commas, lowercased and de-duplicated. Tags that are a
+  country name or code from the catalog, or a region/filler word in
+  `NON_GENRE_TAGS` ("south-america", "music", "radio"...), are dropped, so they
+  don't become genre stamps. A station whose tags were all places is kept with
+  no genres. Synonyms are not merged.
 - Health-check fields are left alone, unless a station's stream URL changes, in
   which case they are reset.
 - Nothing is deleted. A station that leaves the catalog, or stops passing the
@@ -74,7 +82,15 @@ Run from `server/` after the setup above (pytest is already in
 | `tests/test_health.py` | `GET /api/health` |
 | `tests/test_models.py` | Model defaults, unique user email, one stamp per user/kind/value |
 | `tests/test_radio_browser_spike.py` | "Usable station" filters (coordinates, genre tags, HTTPS stream), paging, retries |
-| `tests/test_import_stations.py` | Genre cleanup, field mapping, upsert, health-field handling, failed imports |
+| `tests/test_import_stations.py` | Genre cleanup (incl. place/filler tags), field mapping, upsert, health-field handling, failed imports |
+| `tests/test_stations.py` | `GET /api/stations/points`, gzip |
+| `tests/test_station_pipeline.py` | Fake catalog → real import → points, detail, stamps, recommend (golden file in `tests/fixtures/`) |
+| `tests/test_auth.py` | Sign up, log in, log out, sessions, login rate limit |
+| `tests/test_stamps.py` | Stamp rules: country + up to 3 genres, no duplicates, case/padding, per-user, dead stations, station detail |
+| `tests/test_recommend.py` | `suggest()` on 30 fake stations (no repeats, country variety, genre match, new-stamp preference, fallbacks) and the route |
+| `tests/test_stream_health.py` | Stream check (fake httpx), 3-strikes hiding, cooldown, report route |
+| `tests/test_config.py` | `WF_DATABASE_URL` |
+| `tests/test_frontend.py` | The server serves the pages |
 
 Conventions: build sample rows with a `make_*(**overrides)` helper, use an
 in-memory SQLite engine (`sqlite://`) for database tests so
@@ -86,9 +102,10 @@ suite on Python 3.12 and 3.14 for every pull request, whatever branch it
 targets, and on pushes to `main`. It also fails if a test leaves a `.db` file
 in `server/`.
 
-Not covered yet, because the code does not exist: stream
-health checks, recommendations, and stamp-awarding logic. Browser checks for
-the frontend are also still to come.
+CI also fails if line coverage of `app/` drops below 70% (`--cov-fail-under=70`).
+
+Not covered by automated tests: the frontend JavaScript (playback, map, card)
+is checked by hand in a browser; see the demo script in the top-level README.
 
 ## Radio Browser spike (2026-10-31)
 
