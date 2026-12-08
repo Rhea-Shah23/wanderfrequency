@@ -30,10 +30,48 @@ class ImportResult:
     unchanged: int = 0
 
 
-def normalize_genres(tags: str | None) -> list[str]:
-    """Split Radio Browser's comma-separated tags; lowercase, tidy, de-duplicate."""
+# Radio Browser tags mix genres with places and filler. A live import (2026-12-08)
+# found country names or codes as "genres" on 8,692 of 20,728 stations, and
+# "usa", "south-america", "music" and "radio" among the most common tags, which
+# would become passport genre stamps. Tags equal to any country name or code in
+# the catalog are dropped (see place_tags), plus this explicit list.
+NON_GENRE_TAGS = frozenset({
+    # regions
+    "africa", "america", "asia", "europe", "oceania", "far-east", "middle-east",
+    "north-america", "south-america", "central-america", "latin america",
+    "latinoamérica", "norteamérica", "américa", "western-europe", "eastern-europe",
+    "northern-europe", "southern-europe", "central-europe", "rest-europe", "rest-asia",
+    # country spellings the catalog's country field doesn't use
+    "usa", "us", "united states", "uk", "united kingdom", "méxico",
+    # filler
+    "music", "música", "musica", "radio", "fm", "am", "station", "estación", "emisora",
+    "online", "internet", "internet radio", "webradio", "web radio", "live",
+    "entretenimiento", "local",
+})
+
+
+def normalize_genres(tags: str | None, places: frozenset[str] = frozenset()) -> list[str]:
+    """Split Radio Browser's comma-separated tags; lowercase, tidy, de-duplicate.
+
+    Tags in `places` (lowercased country names and codes) or NON_GENRE_TAGS are dropped.
+    """
+    return [tag for tag in split_tags(tags) if tag not in places and tag not in NON_GENRE_TAGS]
+
+
+def split_tags(tags: str | None) -> list[str]:
+    """Comma-separated tags, lowercased, whitespace-tidied, de-duplicated; nothing dropped."""
     cleaned = (" ".join(tag.split()).lower() for tag in (tags or "").split(","))
     return list(dict.fromkeys(tag for tag in cleaned if tag))
+
+
+def place_tags(raw_stations: list[dict]) -> frozenset[str]:
+    """Every country name and country code in the catalog, lowercased."""
+    return frozenset(
+        " ".join(str(value).split()).lower()
+        for raw in raw_stations
+        for value in (raw.get("country"), raw.get("countrycode"))
+        if value and str(value).strip()
+    )
 
 
 def valid_coords(raw: dict) -> bool:
@@ -46,13 +84,18 @@ def valid_coords(raw: dict) -> bool:
     )
 
 
-def to_station_fields(raw: dict) -> dict | None:
-    """Map one API entry to Station columns, or None if it isn't usable."""
+def to_station_fields(raw: dict, places: frozenset[str] = frozenset()) -> dict | None:
+    """Map one API entry to Station columns, or None if it isn't usable.
+
+    Usable still means "has at least one tag"; a station whose tags are all
+    places or filler is kept (it can be heard and earns a country stamp) with
+    an empty genre list.
+    """
     source_uuid = (raw.get("stationuuid") or "").strip()
     name = (raw.get("name") or "").strip()
-    genres = normalize_genres(raw.get("tags"))
-    if not (source_uuid and name and genres):
+    if not (source_uuid and name and split_tags(raw.get("tags"))):
         return None
+    genres = normalize_genres(raw.get("tags"), places)
     if not (valid_coords(raw) and has_tags(raw) and has_https(raw)):
         return None
     return {
@@ -71,9 +114,10 @@ def upsert_stations(session: Session, raw_stations: list[dict]) -> ImportResult:
     """Insert new stations and update changed ones. The caller commits."""
     result = ImportResult(fetched=len(raw_stations))
 
+    places = place_tags(raw_stations)
     incoming: dict[str, dict] = {}
     for raw in raw_stations:
-        fields = to_station_fields(raw)
+        fields = to_station_fields(raw, places)
         if fields is None:
             result.skipped += 1
             continue
