@@ -144,6 +144,17 @@ def get_current_user(
     return session.user
 
 
+def get_optional_user(
+    db: Annotated[Session, Depends(get_db)],
+    wf_session: Annotated[str | None, Cookie()] = None,
+) -> User | None:
+    """Like get_current_user, but None instead of 401 for routes that work logged out."""
+    try:
+        return get_current_user(db, wf_session)
+    except HTTPException:
+        return None
+
+
 # ---------- routes ----------
 @router.post("/signup", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def signup(

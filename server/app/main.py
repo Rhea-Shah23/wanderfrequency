@@ -12,6 +12,7 @@ from app import models  # noqa: F401  (registers the tables on Base)
 from app.auth import router as auth_router
 from app.db import Base, engine, get_db
 from app.models import Station
+from app.recommend import router as recommend_router
 from app.stamps import router as stamps_router
 from app.stations import router as stations_router
 
@@ -30,6 +31,7 @@ app = FastAPI(title="Wander Frequency API", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(stamps_router)
 app.include_router(stations_router)
+app.include_router(recommend_router)
 
 
 # ---------------------------------------------------------------------------
