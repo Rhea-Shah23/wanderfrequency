@@ -114,12 +114,12 @@
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.stations) && data.stations.length) return data.stations;
-        demoReason = "Demo stations · real ones appear once the station import has run";
+        demoReason = "Practice stations for now · real ones arrive after the station import";
       } else {
-        demoReason = `Couldn't load stations (server error ${res.status}) · showing demo stations`;
+        demoReason = `The airwaves are quiet right now (error ${res.status}) · showing practice stations`;
       }
     } catch (e) {
-      demoReason = "Couldn't reach the station server · showing demo stations";
+      demoReason = "The airwaves are quiet right now · showing practice stations";
     }
     demoMode = true;
     return DEMO_STATIONS;
@@ -273,7 +273,7 @@
     $("cardName").textContent = station.name;
     $("cardMeta").textContent = [
       genres,
-      kmAway > 50 ? `closest station, ${Math.round(kmAway).toLocaleString()} km away` : "",
+      kmAway > 50 ? `nearest signal, ${Math.round(kmAway).toLocaleString()} km away` : "",
     ].filter(Boolean).join(" · ");
 
     renderMiniStamp(false);
@@ -362,14 +362,14 @@
       stampText.textContent = audible
         ? `Log in to keep stamps · ${left}s`
         : paused
-          ? `Paused · log in to keep stamps · ${left}s left`
-          : "Log in to collect stamps (you can still listen)";
+          ? `Paused · log in to keep stamps · ${left}s to go`
+          : "Log in to collect stamps (listening is free!)";
     } else {
       stampText.textContent = audible
-        ? `Keep listening… ${left}s to collect this station's stamps`
+        ? `Keep listening… ${left}s to your stamp`
         : paused
-          ? `Paused · ${left}s left to collect this station's stamps`
-          : `Listen for ${LISTEN_SECONDS}s to collect this station's stamps`;
+          ? `Paused · ${left}s to your stamp`
+          : `Listen for ${LISTEN_SECONDS}s to earn a stamp`;
     }
   }
 
@@ -416,7 +416,7 @@
   });
   audio.addEventListener("waiting", () => {
     if (!wantPlay) return;
-    setStatus("Buffering…");
+    setStatus("Finding the signal…");
     setAudible(false);
   });
   audio.addEventListener("error", () => { if (wantPlay) failed(); });
@@ -433,7 +433,7 @@
 
     if (!streamUrl) {
       // Demo station: pretend it's playing.
-      setStatus(demoMode ? "Demo station · no real audio" : "");
+      setStatus(demoMode ? "Practice station · pretend audio" : "");
       if (!demoMode) return failed();
       setAudible(true);
       return;
@@ -463,8 +463,8 @@
     stop();
     lastFailed = true;
     setStatus(suggestion
-      ? `This station isn't responding. Press Next station to try ${suggestion.name}.`
-      : "This station isn't responding. Try Next station.");
+      ? `This station is out of range, try another! Wander on to ${suggestion.name}.`
+      : "This station is out of range, try another!");
     reportFailure(current);
   }
 
@@ -493,7 +493,7 @@
 
     if (demoMode || current.id < 0) {
       earnState = "done";
-      stampText.textContent = "Demo station · stamps save once real stations are loaded";
+      stampText.textContent = "Practice station · real stamps need real stations";
       return;
     }
     const stationId = current.id;
@@ -504,28 +504,28 @@
     if (!result.ok) {
       if (result.reason === "login") {
         stampText.textContent = "Log in to keep stamps";
-        WF.toast("Log in to save stamps to your passport");
+        WF.toast("Log in and your stamps will stick around");
       } else {
         earnState = "idle";
         listened = 0;
-        stampText.textContent = "Couldn't save your stamp. Keep listening to try again.";
+        stampText.textContent = "That stamp didn't stick. Keep listening to try again.";
       }
       return;
     }
 
     const fresh = result.newStamps;
     if (!fresh.length) {
-      stampText.textContent = "You already have this station's stamps";
+      stampText.textContent = "Already in your passport";
       return;
     }
-    stampText.textContent = "Stamped! ✓";
+    stampText.textContent = "Stamped! Into the passport it goes";
     renderMiniStamp(true);
     const countryStamp = fresh.find((s) => s.kind === "country");
     const genreCount = fresh.filter((s) => s.kind === "genre").length;
     const parts = [];
     if (countryStamp) parts.push(countryStamp.value);
     if (genreCount) parts.push(`${genreCount} genre${genreCount === 1 ? "" : "s"}`);
-    WF.toast(`New stamp${fresh.length === 1 ? "" : "s"}! ${parts.join(" + ")} added to your passport`);
+    WF.toast(`New stamp${fresh.length === 1 ? "" : "s"}! ${parts.join(" + ")} pressed into your passport`);
   }
 
   // ---------- suggested next station ----------
@@ -553,7 +553,7 @@
     const next = await fetchSuggestion(station);
     if (token !== selectToken) return; // you've moved on to another station
     showSuggestion(next);
-    if (lastFailed && next) setStatus(`This station isn't responding. Press Next station to try ${next.name}.`);
+    if (lastFailed && next) setStatus(`This station is out of range, try another! Wander on to ${next.name}.`);
   }
 
   function showSuggestion(next) {
@@ -573,7 +573,7 @@
   function nextStation() {
     if (!current) return;
     const next = suggestion || localSuggestion(current);
-    if (!next) { WF.toast("No other stations to try right now"); return; }
+    if (!next) { WF.toast("No other stations in range right now"); return; }
     // After a failed stream, "Next" means "play something that works".
     const autoplay = lastFailed;
     selectStation(stations.find((s) => s.id === next.id) || next);

@@ -351,14 +351,14 @@ const WF = (() => {
           menu.append(menuButton(item.label, item.icon, "logout", async () => {
             close();
             const ok = await logout();
-            toast(ok ? "Logged out" : "Couldn't log out. Check your connection and try again.");
+            toast(ok ? "Logged out. Safe travels!" : "Couldn't log out. Check your connection and try again.");
           }));
           return;
         }
 
         menu.append(menuButton(item.label, item.icon, "", () => {
           close();
-          toast(`${item.label} — coming soon`);
+          toast(`${item.label} is still being built. Check back soon!`);
         }));
       });
     }

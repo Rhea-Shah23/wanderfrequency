@@ -33,6 +33,6 @@ API docs are at http://localhost:8000/docs.
 
 - Stamps need you to be logged in. Logged out, you can still listen.
 - The 30-second timer only counts while sound is actually playing (not while buffering).
-- A stream that doesn't start within 10 seconds shows "This station isn't responding" and offers the suggested station; Next station then plays it.
-- If the recommend API can't be reached, Next station falls back to a random unplayed station.
+- A stream that doesn't start within 10 seconds says "This station is out of range, try another!" and offers the suggested station; Wander on then plays it.
+- If the recommend API can't be reached, Wander on falls back to a random unplayed station.
 - If the station import hasn't run, the globe shows demo stations with simulated audio.

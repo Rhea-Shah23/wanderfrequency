@@ -11,7 +11,7 @@ Wander Frequency has two pages, both served by one FastAPI server in
 [`server/`](server/) (the pages themselves live in [`frontend/`](frontend/)):
 
 - **Globe** (`/`): click anywhere to tune in to the nearest live station, see a
-  suggested next station, and press **Next station** to go there.
+  suggested next station, and press **Wander on** to go there.
 - **Passport** (`/passport.html`): the country and genre stamps you've earned by
   listening for 30 seconds (needs an account; sign up from the user menu).
 
@@ -101,14 +101,14 @@ Then open:
 
 1. Open http://127.0.0.1:8000/?fast. User menu → **Log in / Sign up** → make an
    account (any email-shaped address, 8+ character password).
-2. Click anywhere on the globe. The card shows the nearest station, and an
-   "Up next" suggestion ringed in teal on the map.
-3. Press **Play**. After 5 seconds of actual sound you get a "New stamp!" toast.
-4. Press **Next station**: it tunes to the suggestion and keeps playing.
+2. Click anywhere on the globe. The card shows the nearest station, and
+   a "Next stop" suggestion ringed in teal on the map.
+3. Press **Tune in**. After 5 seconds of actual sound you get a "New stamp!" toast.
+4. Press **Wander on**: it tunes to the suggestion and keeps playing.
 5. Open **Passport**: Places shows country stamps, Genres shows genre stamps.
 
 Live streams are unreliable. If one doesn't start within 10 seconds the card
-says so, the server checks the stream, and **Next station** plays the
+says "out of range", the server checks the stream, and **Wander on** plays the
 suggestion instead. Stations that fail 3 confirmed checks are hidden.
 
 `--reload` restarts the server when you save a file. Stop it with `Ctrl+C`.
@@ -129,9 +129,9 @@ internet access and takes a few minutes. From `server/`:
 - **`No such file or directory: .venv/bin/python`**: you haven't done step 1
   yet, or you're in the wrong folder.
 - **Port 8000 already in use**: add `--port 8001` to the uvicorn command.
-- **The globe says "Demo stations"**: run the station import (step 1b).
+- **The globe says "Practice stations"**: run the station import (step 1b).
 - **A station won't play**: some streams are down or blocked by the browser;
-  press Next station. Audio may need one click on the page first (browser
+  press Wander on. Audio may need one click on the page first (browser
   autoplay rules).
 
 More detail on the code layout and tests is in [`server/README.md`](server/README.md).

@@ -46,7 +46,7 @@
 
     if (!user) {
       $("passportStats").textContent = "";
-      showEmpty([link("Log in", WF.loginUrl()), " to see your passport and start collecting stamps."]);
+      showEmpty([link("Log in", WF.loginUrl()), " to open your passport and start collecting."]);
       return;
     }
 
@@ -58,12 +58,12 @@
 
     const list = view === "places" ? countries : genres;
     if (!all.length) {
-      showEmpty(["No stamps yet. ", link("Head to the globe", "index.html"),
-        " and listen to a station for 30 seconds to earn your first one."]);
+      showEmpty(["Your passport's still blank. ", link("Go wander", "index.html"),
+        " and listen to a station for 30 seconds to earn your first stamp."]);
       return;
     }
     if (!list.length) {
-      showEmpty([view === "places" ? "No country stamps yet." : "No genre stamps yet."]);
+      showEmpty([view === "places" ? "No places yet. Every country you tune into lands here." : "No genres yet. Every sound you tune into lands here."]);
       return;
     }
 
