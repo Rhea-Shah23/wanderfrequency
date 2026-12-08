@@ -157,3 +157,44 @@ def test_station_detail_hides_dead_and_unknown(client, station_id):
 def test_station_detail_only_matches_numbers(client):
     # Words like "points" must not be swallowed by /{station_id}.
     assert client.get("/api/stations/not-a-number").status_code == 404
+
+
+# ---------- edge cases ----------
+def add_station(session_factory, **fields):
+    defaults = dict(latitude=1.0, longitude=2.0, stream_url="https://example.com/s.mp3")
+    with session_factory() as db:
+        db.add(Station(**{**defaults, **fields}))
+        db.commit()
+
+
+def test_genre_case_and_padding_do_not_make_a_new_stamp(client, session_factory):
+    add_station(session_factory, id=10, source_uuid="seoul", name="Seoul Pop",
+                country="Korea", genres=["  POP", "J-POP "])
+    signup(client)
+    earn(client, 1)  # earns "pop" and "j-pop"
+    assert kinds_and_values(earn(client, 10).json()["new_stamps"]) == [("country", "Korea")]
+
+
+def test_country_padding_does_not_make_a_new_stamp(client, session_factory):
+    add_station(session_factory, id=11, source_uuid="nagoya", name="Nagoya FM",
+                country="  Japan ", genres=["pop"])
+    signup(client)
+    earn(client, 1)
+    assert earn(client, 11).json()["new_stamps"] == []
+
+
+def test_stamps_survive_their_station_being_hidden(client, session_factory):
+    signup(client)
+    earn(client, 1)
+    with session_factory() as db:
+        db.get(Station, 1).is_alive = False
+        db.commit()
+    listed = client.get("/api/stamps").json()
+    assert ("country", "Japan") in kinds_and_values(listed)
+    assert {s["station_name"] for s in listed} == {"Tokyo FM"}
+
+
+@pytest.mark.parametrize("body", [{}, {"station_id": "abc"}, {"station_id": None}])
+def test_bad_earn_request_is_422(client, body):
+    signup(client)
+    assert client.post("/api/stamps", json=body).status_code == 422
