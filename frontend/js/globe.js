@@ -269,6 +269,7 @@
     $("cardLocation").textContent = country ? WF.countryName(country) : "Somewhere";
     $("cardLocation").title = country;
     $("cardNum").textContent = `Station #${station.id}`;
+    showDial(station);
     $("cardName").textContent = station.name;
     $("cardMeta").textContent = [
       genres,
@@ -306,6 +307,16 @@
     } catch (e) {
       return null;
     }
+  }
+
+  // The tuning dial is decoration: its needle sits at the station's longitude
+  // and the readout shows the coordinates you've tuned to.
+  function showDial(station) {
+    const pct = ((station.longitude + 180) / 360) * 100;
+    $("dialNeedle").style.left = `${Math.min(97, Math.max(3, pct))}%`;
+    const lat = `${Math.abs(station.latitude).toFixed(1)}°${station.latitude >= 0 ? "N" : "S"}`;
+    const lng = `${Math.abs(station.longitude).toFixed(1)}°${station.longitude >= 0 ? "E" : "W"}`;
+    $("dialReadout").textContent = `${lat} · ${lng}`;
   }
 
   function renderMiniStamp(pop) {
@@ -392,6 +403,7 @@
     audible = on;
     if (on) lastTick = performance.now();
     $("liveDot").classList.toggle("on", on);
+    card.classList.toggle("playing", on); // styling hook only
     updateProgress();
   }
 
@@ -442,7 +454,7 @@
     clearTimeout(startTimer);
     audio.pause();
     detach(); // live radio: start fresh next time instead of replaying old buffer
-    playBtn.innerHTML = "&#9654; Play";
+    playBtn.innerHTML = "&#9654; Tune in";
     setAudible(false);
   }
 
@@ -548,7 +560,7 @@
     const el = $("upNext");
     if (next) {
       const where = next.country ? WF.countryName(next.country) : "somewhere new";
-      el.replaceChildren("Up next: ", Object.assign(document.createElement("b"), { textContent: next.name }),
+      el.replaceChildren("Next stop: ", Object.assign(document.createElement("b"), { textContent: next.name }),
         ` · ${where}` + (next.reason ? ` · ${next.reason}` : ""));
     }
     el.hidden = !next;
@@ -585,21 +597,30 @@
   }
   window.addEventListener("resize", sizeCanvas);
 
+  // Wave colors come from the palette (the radio is cream in both themes).
+  const waveColors = {};
+  function readWaveColors() {
+    waveColors.line = WF.cssColor("--coral");
+    waveColors.base = WF.cssColor("--wave-base");
+  }
+  readWaveColors();
+
   function drawWave(t) {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     const mid = h / 2;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = "rgba(216,152,30,0.55)";
+    ctx.strokeStyle = waveColors.base;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, mid);
     ctx.lineTo(w, mid);
     ctx.stroke();
 
-    ctx.strokeStyle = "#d8981e";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = waveColors.line;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = "round";
     ctx.beginPath();
     for (let x = 0; x <= w; x += 3) {
       const jitter = ((Math.sin(x * 12.9898 + Math.floor(t / 90)) * 43758.5453) % 1) * 0.6;

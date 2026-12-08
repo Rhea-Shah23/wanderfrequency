@@ -32,6 +32,7 @@
   --topbar: color-mix(in srgb, var(--cream) 85%, var(--coral));
   --accent-text: color-mix(in srgb, var(--coral) 55%, var(--ink)); /* coral you can read on cream */
   --cover: color-mix(in srgb, var(--teal) 50%, var(--ink)); /* passport cover; cream text 5.2:1 */
+  --wave-base: color-mix(in srgb, var(--ink) 30%, transparent); /* waveform midline (on the cream radio) */
 
   /* Globe (read by globe.js through WF.cssVar). */
   --sky: color-mix(in srgb, var(--cream) 80%, var(--teal));
@@ -429,91 +430,175 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 /* MapLibre's zoom buttons, rounded to match. */
 .maplibregl-ctrl-group { border-radius: var(--radius-sm) !important; border: 2px solid var(--ink); box-shadow: var(--shadow-sm) !important; overflow: hidden; }
 
-/* ---------- Station card ("LOCATION" box in sketch 1) ---------- */
+/* ---------- Now playing: a little pocket radio ---------- */
 .station-card {
   position: absolute;
-  top: 24px;
-  right: 24px;
-  width: 300px;
-  background: var(--card-edge);
-  border-radius: 10px;
-  padding: 0 8px 8px;
-  box-shadow: var(--shadow);
+  top: 20px;
+  right: 20px;
+  width: 320px;
+  background: var(--coral);
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  padding: 0 10px 10px;
+  box-shadow: 0 6px 0 var(--ink), var(--shadow);
   z-index: 5;
+  color: var(--ink);
+  /* The radio is cream in both themes, so pin the light-theme text tones. */
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--cream));
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+/* Carrying handle on top. */
+.station-card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 90px;
+  height: 18px;
+  transform: translateX(-50%);
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: none;
 }
 .card-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 4px;
-  color: #fff;
-  font-family: var(--marker);
-  font-size: 20px;
-  letter-spacing: 0.06em;
+  padding: 10px 6px 8px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .card-head #cardLocation { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live-dot {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex: none;
   border-radius: 50%;
-  background: #8a1a1a;
+  background: color-mix(in srgb, var(--ink) 35%, var(--coral));
+  border: 2px solid var(--ink);
 }
-.live-dot.on { background: #e02424; animation: pulse 1.2s ease-in-out infinite; }
+.live-dot.on { background: var(--mustard); animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 36, 36, 0.6); }
-  50% { box-shadow: 0 0 0 6px rgba(224, 36, 36, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mustard) 70%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
 }
 .card-close {
   margin-left: auto;
-  background: none;
-  border: 0;
-  color: #fff;
-  font-size: 26px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 20px;
   line-height: 1;
-  padding: 0 4px;
+  padding: 0;
 }
+.card-close:hover { background: var(--mustard); }
 .card-body {
-  background: var(--card);
-  color: var(--card-text);
-  border-radius: 4px;
-  padding: 12px 14px;
+  position: relative;
+  background: var(--cream);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 12px 14px 14px;
 }
-.station-num, .station-name { margin: 0; font-size: 24px; line-height: 1.1; }
-.station-meta { margin: 4px 0 0; font-size: 17px; opacity: 0.8; }
-.station-status { margin: 0 0 6px; font-size: 16px; font-style: italic; opacity: 0.85; }
-.wave { display: block; width: 100%; height: 70px; margin: 8px 0; }
-.card-controls { display: flex; gap: 8px; flex-wrap: wrap; }
-.play-btn {
-  background: var(--btn-bg);
-  color: var(--btn-text);
-  border: 0;
-  border-radius: 999px;
-  padding: 7px 18px;
-  font-size: 18px;
+/* Speaker grille in the top-right corner. */
+.card-body::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 30px;
+  border-radius: 8px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 55%, transparent) 1.6px, transparent 2px) 0 0 / 7px 7px;
+  opacity: 0.6;
 }
-.play-btn:hover { filter: brightness(1.15); }
-.ghost-btn {
-  background: transparent;
-  color: inherit;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-  padding: 5px 14px;
-  font-size: 18px;
-}
-.ghost-btn:hover { background: rgba(255, 255, 255, 0.12); }
-.ghost-btn:disabled { opacity: 0.35; cursor: default; }
 
-.volume { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 14px; }
-.volume input { width: 80px; accent-color: #d8981e; }
-.up-next { margin: 8px 0 0; font-size: 15px; opacity: 0.85; }
-.up-next b { font-weight: normal; text-decoration: underline; }
-.stamp-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+/* Tuning dial */
+.dial {
+  position: relative;
+  height: 26px;
+  margin-right: 56px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mustard) 35%, var(--cream));
+  overflow: hidden;
+}
+.dial-scale {
+  position: absolute;
+  inset: 4px 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 20%) 0 100% / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 50%, transparent) 0 1px, transparent 1px 5%) 0 100% / 100% 55% no-repeat;
+  opacity: 0.7;
+}
+.dial-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--coral);
+  box-shadow: 0 0 0 1px var(--ink);
+  transition: left 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.dial-readout {
+  margin: 4px 0 8px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.station-num { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.station-name { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+.station-meta { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.station-status {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--mustard) 35%, var(--cream));
+  font-size: 14px;
+  font-weight: 600;
+}
+.wave {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin: 8px 0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--teal) 14%, var(--cream));
+}
+.card-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.play-btn { --face: var(--coral); padding: 7px 18px; font-size: 17px; }
+.next-btn { --face: var(--teal); padding: 7px 16px; font-size: 17px; }
+
+.volume { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.volume svg { width: 20px; height: 20px; flex: none; fill: var(--ink); stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.volume input { flex: 1; accent-color: var(--coral); }
+.up-next {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 2px dashed var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.up-next b { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; }
+.stamp-progress { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .stamp-progress-text { flex: 1; }
-.stamp-progress-text p { margin: 0 0 4px; font-size: 16px; }
-.bar { height: 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
-.bar-fill { height: 100%; width: 0; background: var(--gold-soft); transition: width 0.25s linear; }
+.stamp-progress-text p { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+.bar { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, var(--cream)); border: 2px solid var(--ink); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--mustard); transition: width 0.25s linear; }
 
 .mini-stamp { position: relative; width: 58px; height: 58px; flex: none; }
 .mini-stamp .stamp-wrap {
@@ -522,7 +607,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   top: 50%;
   transform: translate(-50%, -50%) scale(0.3);
 }
-.mini-stamp.locked .stamp-wrap { filter: grayscale(1) opacity(0.45); }
+.mini-stamp.locked .stamp-wrap { filter: grayscale(1) opacity(0.4); }
 .mini-stamp.pop .stamp-wrap { animation: pop 0.6s ease-out; }
 @keyframes pop {
   0% { transform: translate(-50%, -50%) scale(0.3); }
@@ -851,7 +936,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .cover-count { font-size: 14px; text-align: left; max-width: none; }
   .cover-hint { margin-left: auto; font-size: 14px; }
 
-  .station-card { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; }
+  .station-card { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; border-radius: 22px; }
+  .station-card::before { display: none; }
   .map-hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 32px); }
 
   .book { grid-template-columns: 1fr; }

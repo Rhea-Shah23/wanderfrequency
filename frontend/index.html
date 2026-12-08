@@ -39,26 +39,32 @@
       <div id="map" aria-label="Globe of radio stations"></div>
       <p class="map-hint" id="mapHint">Spin the globe and click anywhere to tune in</p>
 
-      <aside id="stationCard" class="station-card" hidden aria-live="polite">
+      <aside id="stationCard" class="station-card" hidden aria-live="polite" aria-label="Now playing">
         <div class="card-head">
-          <span class="live-dot" id="liveDot"></span>
+          <span class="live-dot" id="liveDot" aria-hidden="true"></span>
           <span id="cardLocation">LOCATION</span>
           <button class="card-close" id="cardClose" aria-label="Close station card">&times;</button>
         </div>
         <div class="card-body">
+          <!-- Tuning dial: the needle sits at the station's longitude. -->
+          <div class="dial" aria-hidden="true">
+            <div class="dial-scale"></div>
+            <div class="dial-needle" id="dialNeedle"></div>
+          </div>
+          <p class="dial-readout" id="dialReadout"></p>
           <p class="station-num" id="cardNum">Station #</p>
           <p class="station-name" id="cardName">Station name</p>
           <p class="station-meta" id="cardMeta"></p>
           <canvas id="wave" class="wave" aria-hidden="true"></canvas>
           <p class="station-status" id="cardStatus" hidden></p>
           <div class="card-controls">
-            <button id="playBtn" class="play-btn">&#9654; Play</button>
-            <button id="nextBtn" class="ghost-btn">Next station</button>
-            <label class="volume" title="Volume">
-              <span aria-hidden="true">&#128264;</span>
-              <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-            </label>
+            <button id="playBtn" class="play-btn chunky">&#9654; Tune in</button>
+            <button id="nextBtn" class="next-btn chunky">Wander on &rarr;</button>
           </div>
+          <label class="volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none"/></svg>
+            <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          </label>
           <p class="up-next" id="upNext" hidden></p>
           <div class="stamp-progress">
             <div class="mini-stamp" id="miniStamp" aria-hidden="true"></div>
