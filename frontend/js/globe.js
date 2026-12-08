@@ -606,7 +606,11 @@
   }
   readWaveColors();
 
+  // With reduced motion the wave is drawn once, standing still.
+  const stillWave = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   function drawWave(t) {
+    if (stillWave.matches) t = 0;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     const mid = h / 2;

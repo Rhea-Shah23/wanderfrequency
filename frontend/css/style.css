@@ -137,8 +137,9 @@ button { font-family: var(--display); cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 3px solid var(--mustard);
   outline-offset: 2px;
-  border-radius: 8px;
 }
+/* Plain text links get a rounded ring; buttons keep their own shape. */
+p a:focus-visible, .empty a:focus-visible { border-radius: 4px; }
 
 /* ---------- Chunky buttons (shared) ---------- */
 .chunky {
@@ -888,10 +889,46 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   text-decoration-thickness: 2px;
 }
 
+/* ---------- Motion (small and subtle) ---------- */
+/* Pages fade up gently when they load. */
+main { animation: page-in 0.35s ease-out both; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+/* The radio pops up when you tune in. */
+.station-card:not([hidden]) { animation: radio-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+@keyframes radio-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+/* Toasts slide up. */
+.toast:not([hidden]) { animation: toast-in 0.25s ease-out both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.auth-card, .empty { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+
+/* Respect reduced-motion: no movement, just the end state. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .chunky:active, .auth-submit:active, .ghost-btn:active { transform: none; }
+  .passport-cover:hover::before, .passport-cover:hover .cover-title { transform: none; }
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
-  .brand { font-size: 17px; }
-  .nav a { font-size: 17px; padding: 4px 8px; }
+  .topbar { gap: 8px; padding: 0 10px; }
+  .brand { font-size: 15px; gap: 6px; }
+  .brand::before { width: 18px; height: 18px; }
+  .nav a { font-size: 15px; padding: 3px 10px; }
+  .user-btn { padding: 4px; }
   .user-btn span { display: none; }
 
   .globe-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
@@ -907,7 +944,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   .station-card { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; border-radius: 22px; }
   .station-card::before { display: none; }
-  .map-hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 32px); }
+  .wave { height: 40px; margin: 6px 0; }
+  .dial-readout { margin-bottom: 4px; }
+  .map-hint { white-space: normal; text-align: center; left: 12px; transform: none; width: auto; max-width: calc(100% - 76px); font-size: 14px; }
 
   .book { grid-template-columns: 1fr; gap: 8px; }
   .book::after { display: none; }
