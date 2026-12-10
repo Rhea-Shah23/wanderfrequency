@@ -1,52 +1,63 @@
-// Passport page: shows earned stamps scattered across a two-page spread,
-// with a Places / Genres toggle (country stamps vs genre stamps).
+// Passport page: the logged-in user's stamps (GET /api/stamps) scattered across a
+// two-page spread. "Places" shows country stamps, "Genres" shows genre stamps.
 
 (function () {
   const PER_PAGE = 6;
   const PER_SPREAD = PER_PAGE * 2;
-  const GENRE_COLORS = ["#c98a12", "#7b4fc9", "#2a9d8f", "#c7352e", "#3a7bd5", "#e8742b", "#1f8f4e"];
-  const GENRE_SHAPES = ["circle", "perf", "oval"];
 
   const $ = (id) => document.getElementById(id);
   let view = "places";
   let spread = 0;
+  let ready = false; // true once we know who's logged in and have their stamps
 
-  // Small stable hash so each stamp always lands in the same spot and tilt.
-  function hash(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
+  function showEmpty(parts) {
+    const el = $("emptyMsg");
+    el.replaceChildren(...parts);
+    el.hidden = false;
+    $("book").hidden = true;
+    $("pager").hidden = true;
   }
 
-  function genreStamps(stamps) {
-    const genres = [...new Set(stamps.map((s) => s.genre).filter(Boolean))];
-    return genres.map((g) => {
-      const h = hash(g);
-      return {
-        key: `genre|${g}`,
-        label: g,
-        shape: GENRE_SHAPES[h % GENRE_SHAPES.length],
-        color: GENRE_COLORS[h % GENRE_COLORS.length],
-      };
-    });
+  function link(text, href) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = text;
+    return a;
   }
 
   function render() {
+    if (!ready) return;
+    const user = WF.currentUser();
     const all = WF.getStamps();
-    const countries = new Set(all.map((s) => s.country)).size;
-    const genres = genreStamps(all);
-    $("passportStats").textContent =
-      `${all.length} place${all.length === 1 ? "" : "s"} · ${countries} countr${countries === 1 ? "y" : "ies"} · ${genres.length} genre${genres.length === 1 ? "" : "s"}`;
+    const countries = all.filter((s) => s.kind === "country");
+    const genres = all.filter((s) => s.kind === "genre");
 
-    const list = view === "places" ? all : genres;
+    if (!user) {
+      $("passportStats").textContent = "";
+      showEmpty([link("Log in", WF.loginUrl()), " to see your passport and start collecting stamps."]);
+      return;
+    }
+
+    $("passportStats").textContent =
+      `${countries.length} countr${countries.length === 1 ? "y" : "ies"} · ${genres.length} genre${genres.length === 1 ? "" : "s"}`;
+
+    const list = view === "places" ? countries : genres;
+    if (!all.length) {
+      showEmpty(["No stamps yet. ", link("Head to the globe", "index.html"),
+        " and listen to a station for 30 seconds to earn your first one."]);
+      return;
+    }
+    if (!list.length) {
+      showEmpty([view === "places" ? "No country stamps yet." : "No genre stamps yet."]);
+      return;
+    }
+
+    $("emptyMsg").hidden = true;
+    $("book").hidden = false;
+    $("pager").hidden = false;
+
     const spreads = Math.max(1, Math.ceil(list.length / PER_SPREAD));
     spread = Math.min(spread, spreads - 1);
-
-    $("emptyMsg").hidden = all.length > 0;
-    $("book").hidden = all.length === 0;
 
     const left = $("pageLeft");
     const right = $("pageRight");
@@ -59,15 +70,16 @@
       const slot = Math.floor(i / 2);
       const row = slot % 3;
       const col = (Math.floor(slot / 3) + row) % 2; // zig-zag down the page
-      const h = hash(stamp.key);
+      const h = WF.hash(`${stamp.kind}|${stamp.value}`);
 
-      const el = WF.stampEl(stamp);
+      const el = WF.stampEl(WF.stampLook(stamp.kind, stamp.value));
+      // >>> keeps these unsigned so the jitter never pushes a stamp off the page.
       el.style.left = `${10 + col * 44 + ((h % 7) - 3)}%`;
-      el.style.top = `${7 + row * 30 + ((h >> 4) % 5)}%`;
-      el.style.setProperty("--rot", `${((h >> 8) % 17) - 8}deg`);
-      el.title = stamp.date
-        ? `${stamp.label} · collected ${new Date(stamp.date).toLocaleDateString()}`
-        : stamp.label;
+      el.style.top = `${9 + row * 29 + ((h >>> 4) % 5)}%`;
+      el.style.setProperty("--rot", `${((h >>> 8) % 17) - 8}deg`);
+      const date = new Date(stamp.earned_at).toLocaleDateString();
+      const name = stamp.kind === "country" ? WF.countryName(stamp.value) : stamp.value;
+      el.title = stamp.station_name ? `${name} · from ${stamp.station_name} · ${date}` : `${name} · ${date}`;
       page.append(el);
     });
 
@@ -87,12 +99,7 @@
 
   $("prevBtn").addEventListener("click", () => { spread--; render(); });
   $("nextBtn").addEventListener("click", () => { spread++; render(); });
-  $("clearBtn").addEventListener("click", () => {
-    WF.clearStamps();
-    spread = 0;
-    render();
-    WF.toast("Passport cleared");
-  });
 
-  render();
+  // common.js announces stamps once it knows who's logged in (and again on login/logout).
+  window.addEventListener("wf:stamps", () => { ready = true; render(); });
 })();

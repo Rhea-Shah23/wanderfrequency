@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · Wander Frequency</title>
+  <script>try{var t=localStorage.getItem('wf_theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+  <header class="topbar">
+    <a class="brand" href="index.html">Wander Frequency</a>
+    <nav class="nav">
+      <a href="index.html">Globe</a>
+      <a href="passport.html">Passport</a>
+    </nav>
+    <div class="user">
+      <button id="userBtn" class="user-btn" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21.5c0-5 3.8-8 8.5-8s8.5 3 8.5 8z"/></svg>
+        <span>User</span>
+      </button>
+      <div id="userMenu" class="user-menu" hidden></div>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div class="auth-tabs" role="group" aria-label="Log in or sign up">
+        <button type="button" class="auth-tab" data-mode="login" aria-pressed="true">Log in</button>
+        <button type="button" class="auth-tab" data-mode="signup" aria-pressed="false">Sign up</button>
+      </div>
+
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="auth-sub" id="authSub">Log in to keep your passport stamps.</p>
+
+      <form id="authForm" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input id="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="field-hint" id="pwHint" hidden>At least 8 characters.</p>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <button class="auth-submit" id="submitBtn" type="submit">Log in</button>
+      </form>
+
+      <p class="auth-switch" id="authSwitch"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
