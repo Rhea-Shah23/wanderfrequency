@@ -1,11 +1,83 @@
-# wanderfrequency
-cs222 group project <br>
-Rhea Shah <br>
-Aisvarya Nagapudi <br>
-Ash Kansal <br> 
-Suhani Kumar
+# Wander Frequency
 
-## Running locally
+**A pocket travel radio for the whole planet.** Spin a globe, click anywhere, and
+listen to a live radio station from that spot. When you're ready to move on,
+Wander Frequency suggests where to go next, and every country and genre you
+listen to earns a stamp in your passport.
+
+CS 222 final project, University of Illinois Urbana-Champaign.
+
+| Globe | Now playing | Passport |
+|---|---|---|
+| ![Globe](docs/screenshots/globe.jpg) | ![Radio card](docs/screenshots/radio-playing.jpg) | ![Passport](docs/screenshots/passport-places.jpg) |
+
+## What it does
+
+- **Listen anywhere.** Click the globe and the nearest live station starts
+  playing. Station locations come from the free [Radio Browser](https://www.radio-browser.info/)
+  directory (about 20,000 usable stations).
+- **Wander on.** A suggested next station is ringed on the map with a short
+  reason ("More jazz", "New country for your passport"). One button takes you
+  there. The suggestion never repeats a station from this session or stays in
+  the same country twice in a row, and prefers genres you just heard and stamps
+  you don't have yet.
+- **Passport.** Listen to a station for 30 seconds and you earn a stamp for its
+  country and each of its genres, shown as rubber-ink stamps with the date.
+  Stamps need an account.
+- **Fails gracefully.** Live streams die. If one doesn't start, the card says
+  it's out of range, the server double-checks the stream, and the next station
+  plays instead. Stations that fail 3 confirmed checks are hidden.
+
+## Major components
+
+| Component | Where | What it is |
+|---|---|---|
+| Web pages | [`frontend/`](frontend/) | Two pages (globe, passport) plus a login page, in plain HTML/CSS/JavaScript. [MapLibre GL](https://maplibre.org/) draws the globe and [hls.js](https://github.com/video-dev/hls.js) plays HLS streams, both loaded from a CDN. |
+| API server | [`server/app/`](server/app/) | Python 3.12+ and FastAPI. It serves the pages and the JSON API: stations, recommendations, accounts and stamps. |
+| Database | `server/wanderfrequency.db` | SQLite through SQLAlchemy: stations, users, sessions, stamps. |
+| Station import | `server/app/import_stations.py` | Downloads the Radio Browser catalog, drops unusable entries and junk tags, and stores the rest. |
+| Recommendation engine | `server/app/recommend.py` | A pure, unit-tested `suggest()` function plus `GET /api/recommend`. |
+| Stream health | `server/app/stream_health.py` | The server checks a stream itself before counting a failure against a station. |
+| Accounts and stamps | `server/app/auth.py`, `stamps.py` | Email and password sign-up, PBKDF2 hashing, a session cookie, and the stamp rules. |
+| Tests and CI | `server/tests/`, `.github/workflows/` | 159 pytest tests; GitHub Actions runs them with a 70% coverage minimum. |
+
+Further detail is in [`server/README.md`](server/README.md) and
+[`frontend/README.md`](frontend/README.md).
+
+## Current state and limitations
+
+The MVP works end to end: we ran the real import, clicked the globe, played
+live streams, earned stamps and viewed the passport in Chrome.
+
+- **Not built:** mood-based suggestions (a stretch goal), and stamps for
+  logged-out visitors. You must log in to earn stamps.
+- **Live streams are unreliable.** Some stations are down, geo-blocked, or play
+  `http` audio the browser blocks. Expect to press **Wander on** now and then.
+  The Radio Browser data also has noisy names, tags and coordinates.
+- **Station data is a snapshot.** Rerun the import to refresh it. Without the
+  import the globe shows 12 labelled demo stations with simulated audio.
+- **Browsers:** tested in Chrome. Safari and iOS are untested, and browsers may
+  need one click on the page before audio will play.
+- **Phone layout:** works, but the now-playing card can cover the station you
+  just picked on small screens.
+- **Not production-ready:** SQLite, one server process, no email verification
+  or password reset, and a simple login rate limit.
+- **Design doc differences:** the original proposal described TypeScript,
+  Express and React. We built Python, FastAPI and plain JavaScript instead; the
+  other differences are listed in the pull request #15 description.
+- The browser end-to-end tests written by our QA lead (`frontend-tests/`) live
+  on a separate branch and aren't part of `main` yet.
+
+## Team
+
+| Person | Primary role and areas |
+|---|---|
+| **Rhea Shah** | Data pipeline and integration: Radio Browser import and genre cleanup, the recommendation engine, stream-health checks, wiring the globe to suggestions, the "pocket radio" visual redesign, and this documentation. |
+| **Ash Kansal** | Frontend and accounts: the first globe and passport prototype, sign-up and login (with session auth), the stamps API and the account-backed passport. |
+| **Aisvarya Nagapudi** | Station API: the stations and map-points endpoints, handling of missing station metadata, and their tests. |
+| **Suhani Kumar** | QA and CI: station-validation tests, the GitHub Actions test workflow, the browser test suites and the release handoff. |
+
+## Getting started
 
 Wander Frequency has two pages, both served by one FastAPI server in
 [`server/`](server/) (the pages themselves live in [`frontend/`](frontend/)):
