@@ -44,6 +44,67 @@ CS 222 final project, University of Illinois Urbana-Champaign.
 Further detail is in [`server/README.md`](server/README.md) and
 [`frontend/README.md`](frontend/README.md).
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  RB[(Radio Browser<br/>public directory)] -- nightly import --> DB[(SQLite)]
+  subgraph Server [FastAPI server]
+    API[stations · recommend · auth · stamps]
+    SH[stream health check]
+  end
+  DB <--> API
+  API --- SH
+  SH -. probes stream .-> ST[Live radio streams]
+  subgraph Browser
+    G[Globe page<br/>MapLibre + hls.js]
+    P[Passport page]
+  end
+  G -- points, suggestion, failure reports --> API
+  P -- stamps --> API
+  G -- plays audio directly --> ST
+```
+
+1. The import job copies and cleans the Radio Browser catalog into SQLite.
+2. The globe loads every station as a compact list (gzipped, about 3.7 MB down
+   to 700 KB) and draws them as clusters and points.
+3. A click finds the nearest station; the audio plays straight from the
+   station's stream, not through our server.
+4. The server picks the next suggestion, checks dead streams, and records stamps.
+
+## Key design decisions
+
+- **Python and FastAPI, not TypeScript and React.** The proposal said
+  TypeScript, Express and React. The team already had Python and wanted fewer
+  moving parts, so the pages are plain JavaScript served by the same server.
+- **Load all stations once instead of by map area.** Compressed, the whole
+  catalog is small enough, and it makes click-to-nearest instant and simple.
+- **Suggestions are a pure function.** `suggest()` takes plain data and returns
+  a station, so the rules (no repeats, new country, shared genre) are easy to
+  unit-test without a database.
+- **Rules relax instead of failing.** If every strict rule can't be met, the
+  suggester drops the least important one, so a listener always gets a station.
+- **The server verifies a stream before blaming it.** One browser hiccup
+  shouldn't hide a station, so a station is hidden only after 3 confirmed
+  failures from the server's own check.
+- **Real data needed cleaning.** Raw tags included things like "jp" and
+  "music", which became silly genre stamps, so the import filters them.
+- **Style by tokens.** The look is a handful of CSS variables (a six-colour
+  palette with checked contrast), with a night theme and reduced-motion support.
+
+## By the numbers
+
+- About 20,700 usable stations imported from about 67,000 fetched.
+- 159 automated tests; CI requires 70% coverage.
+- Stamps after 30 seconds of listening.
+
+## What we would do next
+
+- Mood-based suggestions (the stretch goal).
+- Stamps for logged-out visitors, saved locally and merged on sign-up.
+- Browser end-to-end tests in CI, and Safari/iOS testing.
+- A scheduled import and a bigger fix for noisy station data.
+
 ## Current state and limitations
 
 The MVP works end to end: we ran the real import, clicked the globe, played
@@ -55,7 +116,7 @@ live streams, earned stamps and viewed the passport in Chrome.
   `http` audio the browser blocks. Expect to press **Wander on** now and then.
   The Radio Browser data also has noisy names, tags and coordinates.
 - **Station data is a snapshot.** Rerun the import to refresh it. Without the
-  import the globe shows 12 labelled demo stations with simulated audio.
+  import the globe shows 12 labelled practice stations with simulated audio.
 - **Browsers:** tested in Chrome. Safari and iOS are untested, and browsers may
   need one click on the page before audio will play.
 - **Phone layout:** works, but the now-playing card can cover the station you
@@ -140,7 +201,7 @@ From `server/`:
 
 This downloads the Radio Browser catalog and stores about 20,000 usable
 stations in `server/wanderfrequency.db`. Rerun it any time to refresh. If you
-skip it, the globe shows 12 labelled demo stations with simulated audio.
+skip it, the globe shows 12 labelled practice stations with simulated audio.
 
 ### 2. Run the tests
 
@@ -164,20 +225,10 @@ From `server/`:
 
 Then open:
 
-- http://127.0.0.1:8000/ for the globe (add `?fast` to earn stamps after 5 seconds)
+- http://127.0.0.1:8000/ for the globe
 - http://127.0.0.1:8000/passport.html for the passport
 - http://127.0.0.1:8000/api/health, which should show `{"status":"ok"}`
 - http://127.0.0.1:8000/docs for interactive API docs
-
-### Demo script (about 3 minutes)
-
-1. Open http://127.0.0.1:8000/?fast. User menu → **Log in / Sign up** → make an
-   account (any email-shaped address, 8+ character password).
-2. Click anywhere on the globe. The card shows the nearest station, and
-   a "Next stop" suggestion ringed in teal on the map.
-3. Press **Tune in**. After 5 seconds of actual sound you get a "New stamp!" toast.
-4. Press **Wander on**: it tunes to the suggestion and keeps playing.
-5. Open **Passport**: Places shows country stamps, Genres shows genre stamps.
 
 Live streams are unreliable. If one doesn't start within 10 seconds the card
 says "out of range", the server checks the stream, and **Wander on** plays the
