@@ -44,6 +44,78 @@ CS 222 final project, University of Illinois Urbana-Champaign.
 Further detail is in [`server/README.md`](server/README.md) and
 [`frontend/README.md`](frontend/README.md).
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  RB[(Radio Browser<br/>public directory)] -- nightly import --> DB[(SQLite)]
+  subgraph Server [FastAPI server]
+    API[stations · recommend · auth · stamps]
+    SH[stream health check]
+  end
+  DB <--> API
+  API --- SH
+  SH -. probes stream .-> ST[Live radio streams]
+  subgraph Browser
+    G[Globe page<br/>MapLibre + hls.js]
+    P[Passport page]
+  end
+  G -- points, suggestion, failure reports --> API
+  P -- stamps --> API
+  G -- plays audio directly --> ST
+```
+
+1. The import job copies and cleans the Radio Browser catalog into SQLite.
+2. The globe loads every station as a compact list (gzipped, about 3.7 MB down
+   to 700 KB) and draws them as clusters and points.
+3. A click finds the nearest station; the audio plays straight from the
+   station's stream, not through our server.
+4. The server picks the next suggestion, checks dead streams, and records stamps.
+
+## Key design decisions
+
+- **Python and FastAPI, not TypeScript and React.** The proposal said
+  TypeScript, Express and React. The team already had Python and wanted fewer
+  moving parts, so the pages are plain JavaScript served by the same server.
+- **Load all stations once instead of by map area.** Compressed, the whole
+  catalog is small enough, and it makes click-to-nearest instant and simple.
+- **Suggestions are a pure function.** `suggest()` takes plain data and returns
+  a station, so the rules (no repeats, new country, shared genre) are easy to
+  unit-test without a database.
+- **Rules relax instead of failing.** If every strict rule can't be met, the
+  suggester drops the least important one, so a listener always gets a station.
+- **The server verifies a stream before blaming it.** One browser hiccup
+  shouldn't hide a station, so a station is hidden only after 3 confirmed
+  failures from the server's own check.
+- **Real data needed cleaning.** Raw tags included things like "jp" and
+  "music", which became silly genre stamps, so the import filters them.
+- **Style by tokens.** The look is a handful of CSS variables (a six-colour
+  palette with checked contrast), with a night theme and reduced-motion support.
+
+## By the numbers
+
+- About 20,700 usable stations imported from about 67,000 fetched.
+- 159 automated tests; CI requires 70% coverage.
+- Stamps after 30 seconds of listening (5 seconds with `?fast`, for demos).
+
+## Demo outline for a presentation
+
+1. Open the globe and spin it. Click somewhere unexpected; a station starts.
+2. Point out the radio card: dial, waveform, "Next stop" suggestion and why.
+3. Press **Wander on** and show it tune to the suggestion.
+4. Earn a stamp (use `?fast`), then open the Passport to see it press in.
+5. Show a dead station: "out of range, try another", and it moves on.
+6. Mention what's under the hood: the import, `suggest()` and the test suite.
+
+The exact steps are in [Demo script](#demo-script-about-3-minutes) below.
+
+## What we would do next
+
+- Mood-based suggestions (the stretch goal).
+- Stamps for logged-out visitors, saved locally and merged on sign-up.
+- Browser end-to-end tests in CI, and Safari/iOS testing.
+- A scheduled import and a bigger fix for noisy station data.
+
 ## Current state and limitations
 
 The MVP works end to end: we ran the real import, clicked the globe, played
