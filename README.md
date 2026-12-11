@@ -96,18 +96,7 @@ flowchart LR
 
 - About 20,700 usable stations imported from about 67,000 fetched.
 - 159 automated tests; CI requires 70% coverage.
-- Stamps after 30 seconds of listening (5 seconds with `?fast`, for demos).
-
-## Demo outline for a presentation
-
-1. Open the globe and spin it. Click somewhere unexpected; a station starts.
-2. Point out the radio card: dial, waveform, "Next stop" suggestion and why.
-3. Press **Wander on** and show it tune to the suggestion.
-4. Earn a stamp (use `?fast`), then open the Passport to see it press in.
-5. Show a dead station: "out of range, try another", and it moves on.
-6. Mention what's under the hood: the import, `suggest()` and the test suite.
-
-The exact steps are in [Demo script](#demo-script-about-3-minutes) below.
+- Stamps after 30 seconds of listening.
 
 ## What we would do next
 
@@ -127,7 +116,7 @@ live streams, earned stamps and viewed the passport in Chrome.
   `http` audio the browser blocks. Expect to press **Wander on** now and then.
   The Radio Browser data also has noisy names, tags and coordinates.
 - **Station data is a snapshot.** Rerun the import to refresh it. Without the
-  import the globe shows 12 labelled demo stations with simulated audio.
+  import the globe shows 12 labelled practice stations with simulated audio.
 - **Browsers:** tested in Chrome. Safari and iOS are untested, and browsers may
   need one click on the page before audio will play.
 - **Phone layout:** works, but the now-playing card can cover the station you
@@ -212,7 +201,7 @@ From `server/`:
 
 This downloads the Radio Browser catalog and stores about 20,000 usable
 stations in `server/wanderfrequency.db`. Rerun it any time to refresh. If you
-skip it, the globe shows 12 labelled demo stations with simulated audio.
+skip it, the globe shows 12 labelled practice stations with simulated audio.
 
 ### 2. Run the tests
 
@@ -236,20 +225,10 @@ From `server/`:
 
 Then open:
 
-- http://127.0.0.1:8000/ for the globe (add `?fast` to earn stamps after 5 seconds)
+- http://127.0.0.1:8000/ for the globe
 - http://127.0.0.1:8000/passport.html for the passport
 - http://127.0.0.1:8000/api/health, which should show `{"status":"ok"}`
 - http://127.0.0.1:8000/docs for interactive API docs
-
-### Demo script (about 3 minutes)
-
-1. Open http://127.0.0.1:8000/?fast. User menu → **Log in / Sign up** → make an
-   account (any email-shaped address, 8+ character password).
-2. Click anywhere on the globe. The card shows the nearest station, and
-   a "Next stop" suggestion ringed in teal on the map.
-3. Press **Tune in**. After 5 seconds of actual sound you get a "New stamp!" toast.
-4. Press **Wander on**: it tunes to the suggestion and keeps playing.
-5. Open **Passport**: Places shows country stamps, Genres shows genre stamps.
 
 Live streams are unreliable. If one doesn't start within 10 seconds the card
 says "out of range", the server checks the stream, and **Wander on** plays the
