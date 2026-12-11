@@ -32,7 +32,9 @@
   let audible = false;      // sound is actually coming out (only then does the timer run)
   let listened = 0;         // seconds of real listening on this station
   let lastTick = 0;
-  let earnState = "idle";   // idle | sending | done
+  let earnState = "idle";   // idle | sending | retrying | done
+  let retryTimer = null;    // pending automatic retry of a failed stamp save
+  let retryCount = 0;
   let level = 0;            // waveform loudness, eases between 0 and 1
   let pin = null;           // red map pin
   let startTimer = null;
@@ -260,6 +262,7 @@
     listened = 0;
     earnState = "idle";
     lastFailed = false;
+    cancelRetry();
     played.add(station.id);
     setStatus("");
     showSuggestion(null);
@@ -334,6 +337,7 @@
 
   function closeCard() {
     stop();
+    cancelRetry();
     card.hidden = true;
     current = null;
     $("mapHint").hidden = false;
@@ -353,7 +357,7 @@
     const pct = earnState === "done" ? 100 : Math.min(100, (listened / LISTEN_SECONDS) * 100);
     stampBar.style.width = pct + "%";
 
-    if (earnState === "done") return; // text was set when the stamps came back
+    if (earnState === "done" || earnState === "retrying") return; // text already set by earn()
     if (earnState === "sending") { stampText.textContent = "Stamping your passport…"; return; }
 
     const left = Math.max(0, Math.ceil(LISTEN_SECONDS - listened));
@@ -487,7 +491,40 @@
   });
 
   // ---------- stamps ----------
+  // If saving fails (server error, flaky Wi-Fi), the listening progress is kept
+  // and the save is retried after these delays; then a "Try again" link appears.
+  const RETRY_DELAYS_MS = [3000, 10000, 30000];
+
+  function cancelRetry() {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+    retryCount = 0;
+  }
+
+  function scheduleRetry(stationId) {
+    earnState = "retrying";
+    if (retryCount < RETRY_DELAYS_MS.length) {
+      const delay = RETRY_DELAYS_MS[retryCount++];
+      stampText.textContent = `Couldn't save your stamp. Retrying in ${delay / 1000}s…`;
+      retryTimer = setTimeout(() => {
+        if (current && current.id === stationId) earn();
+      }, delay);
+      return;
+    }
+    // Out of automatic retries: let the person try again whenever they like.
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "link-btn";
+    button.textContent = "Try again";
+    button.addEventListener("click", () => {
+      retryCount = 0;
+      earn();
+    });
+    stampText.replaceChildren("Couldn't save your stamp. ", button);
+  }
+
   async function earn() {
+    clearTimeout(retryTimer);
     earnState = "sending";
     updateProgress();
 
@@ -500,16 +537,16 @@
     const result = await WF.earnStamps(stationId);
     if (!current || current.id !== stationId) return;
 
+    if (!result.ok && result.reason !== "login") {
+      scheduleRetry(stationId); // keeps `listened`, so no need to listen again
+      return;
+    }
+
+    cancelRetry();
     earnState = "done";
     if (!result.ok) {
-      if (result.reason === "login") {
-        stampText.textContent = "Log in to keep stamps";
-        WF.toast("Log in and your stamps will stick around");
-      } else {
-        earnState = "idle";
-        listened = 0;
-        stampText.textContent = "That stamp didn't stick. Keep listening to try again.";
-      }
+      stampText.textContent = "Log in to keep stamps";
+      WF.toast("Log in and your stamps will stick around");
       return;
     }
 
