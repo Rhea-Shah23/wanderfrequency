@@ -1,120 +1,106 @@
 /* ============================================================
    Wander Frequency — shared styles
-   Palette pulled from the sketches: warm wood browns, gold
-   handwriting, light sky behind the globe, blue station card.
+   A pocket travel radio: warm cream paper, sunset coral, dusty
+   teal and sage, sunny mustard, and one deep ink for text.
    ============================================================ */
 
 :root {
-  --wood: #6e400b;
-  --wood-light: #8a5a22;
-  --wood-dark: #4d2c07;
-  --cover-ink: #2a1606;
-  --gold: #d8981e;
-  --gold-soft: #f0c35a;
-  --cream: #fde7b8;
-  --sky: #cfe9f7;
-  --sky-glow: radial-gradient(circle at 50% 46%, #f5fcff 0%, #d9effa 42%, #a4d1ec 100%);
-  --ocean: #1f62a0;
-  --land: #2f8a24;
-  --border: rgba(16, 60, 10, 0.22);
-  --atmosphere: #ffffff;
-  --hint-bg: rgba(77, 44, 7, 0.82);
-  --hint-text: #fde7b8;
-  --card: #4f9de0;
-  --card-edge: #111111;
-  --card-text: #0b0b0b;
-  --btn-bg: #111111;
-  --btn-text: #ffffff;
-  --paper: #fdf1d6;
-  --paper-text: #2a1606;
-  --paper-muted: #7a5428;
-  --field-bg: #fffaf0;
-  --field-border: #c9a15a;
-  --error-bg: #fbe1dc;
-  --error-text: #8c1d10;
-  --submit-bg: #6e400b;
-  --submit-text: #f0c35a;
+  /* The palette: six colors, defined once. Everything else mixes from these. */
+  --cream: #fbf3e4;
+  --ink: #3a2e2a;
+  --coral: #e8836b;
+  --teal: #6fa8a1;
+  --sage: #b5c99a;
+  --mustard: #f2c14e;
+
+  /* Fonts: rounded display + clean body, with system fallbacks. */
+  --display: "Fredoka", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Shapes */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 6px 20px color-mix(in srgb, var(--ink) 18%, transparent);
+  --shadow-sm: 0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent);
+
+  /* Light theme (default). */
+  --bg: var(--cream);
+  --surface: color-mix(in srgb, var(--cream) 55%, #fff);
+  --text: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--cream));
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --topbar: color-mix(in srgb, var(--cream) 85%, var(--coral));
+  --accent-text: color-mix(in srgb, var(--coral) 55%, var(--ink)); /* coral you can read on cream */
+  --cover: color-mix(in srgb, var(--teal) 50%, var(--ink)); /* passport cover; cream text 5.2:1 */
+  --wave-base: color-mix(in srgb, var(--ink) 30%, transparent); /* waveform midline (on the cream radio) */
+
+  /* Globe (read by globe.js through WF.cssVar). */
+  --sky: color-mix(in srgb, var(--cream) 80%, var(--teal));
+  --sky-glow: radial-gradient(circle at 50% 46%, var(--cream) 0%, color-mix(in srgb, var(--cream) 70%, var(--coral)) 45%, color-mix(in srgb, var(--cream) 60%, var(--teal)) 100%);
+  --ocean: var(--teal);
+  --land: var(--sage);
+  --border: var(--cream);
+  --atmosphere: color-mix(in srgb, var(--coral) 60%, var(--cream));
   --stars: none;
-  --shadow: 0 6px 18px rgba(30, 15, 0, 0.35);
-  --hand: "Patrick Hand", "Comic Sans MS", cursive;
-  --marker: "Permanent Marker", "Patrick Hand", cursive;
+
+  /* Forms */
+  --field-bg: #fff;
+  --error-bg: color-mix(in srgb, var(--coral) 22%, var(--cream));
+  --error-text: var(--ink);
 }
 
+/* Night radio: the same accents on ink. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --wood: #3b2206;
-    --wood-light: #52320e;
-    --wood-dark: #24140a;
-    --cover-ink: #f0c35a;
-    --sky: #0e1824;
-    --sky-glow: radial-gradient(circle at 50% 46%, #1b2e47 0%, #0e1824 62%);
-    --ocean: #123a5c;
-    --land: #2f6b1f;
-    --border: rgba(0, 0, 0, 0.28);
-    --atmosphere: #4c7fb8;
-    --hint-bg: rgba(0, 0, 0, 0.55);
-    --hint-text: #ffffff;
-    --card: #1e4470;
-    --card-edge: #05080c;
-    --card-text: #eef4fb;
-    --btn-bg: #f0c35a;
-    --btn-text: #241204;
-    --paper: #2b1b0c;
-    --paper-text: #fde7b8;
-    --paper-muted: #c9a46a;
-    --field-bg: #1c1107;
-    --field-border: #8a6326;
-    --error-bg: #4a1610;
-    --error-text: #ffc9bd;
-    --submit-bg: #f0c35a;
-    --submit-text: #241204;
+    --bg: var(--ink);
+    --surface: color-mix(in srgb, var(--ink) 86%, var(--cream));
+    --text: var(--cream);
+    --muted: color-mix(in srgb, var(--cream) 75%, var(--ink));
+    --line: color-mix(in srgb, var(--cream) 20%, transparent);
+    --topbar: color-mix(in srgb, var(--ink) 90%, var(--coral));
+    --accent-text: var(--coral);
+    --sky: color-mix(in srgb, var(--ink) 92%, var(--teal));
+    --sky-glow: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--ink) 70%, var(--teal)) 0%, var(--ink) 65%);
+    --ocean: color-mix(in srgb, var(--teal) 60%, var(--ink));
+    --land: color-mix(in srgb, var(--sage) 65%, var(--ink));
+    --border: color-mix(in srgb, var(--cream) 40%, var(--ink));
+    --atmosphere: color-mix(in srgb, var(--teal) 55%, var(--ink));
+    --field-bg: color-mix(in srgb, var(--ink) 92%, var(--cream));
+    --error-bg: color-mix(in srgb, var(--coral) 30%, var(--ink));
+    --error-text: var(--cream);
     --stars:
       radial-gradient(1.5px 1.5px at 12% 18%, #fff9, transparent),
       radial-gradient(1px 1px at 32% 72%, #fff8, transparent),
       radial-gradient(1.5px 1.5px at 58% 12%, #fffa, transparent),
       radial-gradient(1px 1px at 76% 44%, #fff7, transparent),
       radial-gradient(1.5px 1.5px at 88% 82%, #fff9, transparent),
-      radial-gradient(1px 1px at 22% 90%, #fff6, transparent),
-      radial-gradient(1px 1px at 66% 64%, #fff7, transparent),
-      radial-gradient(1.5px 1.5px at 44% 38%, #fff5, transparent);
+      radial-gradient(1px 1px at 66% 64%, #fff7, transparent);
   }
 }
 :root[data-theme="dark"] {
-  --wood: #3b2206;
-  --wood-light: #52320e;
-  --wood-dark: #24140a;
-  --cover-ink: #f0c35a;
-  --sky: #0e1824;
-  --sky-glow: radial-gradient(circle at 50% 46%, #1b2e47 0%, #0e1824 62%);
-  --ocean: #123a5c;
-  --land: #2f6b1f;
-  --border: rgba(0, 0, 0, 0.28);
-  --atmosphere: #4c7fb8;
-  --hint-bg: rgba(0, 0, 0, 0.55);
-  --hint-text: #ffffff;
-  --card: #1e4470;
-  --card-edge: #05080c;
-  --card-text: #eef4fb;
-  --btn-bg: #f0c35a;
-  --btn-text: #241204;
-  --paper: #2b1b0c;
-  --paper-text: #fde7b8;
-  --paper-muted: #c9a46a;
-  --field-bg: #1c1107;
-  --field-border: #8a6326;
-  --error-bg: #4a1610;
-  --error-text: #ffc9bd;
-  --submit-bg: #f0c35a;
-  --submit-text: #241204;
+  --bg: var(--ink);
+  --surface: color-mix(in srgb, var(--ink) 86%, var(--cream));
+  --text: var(--cream);
+  --muted: color-mix(in srgb, var(--cream) 75%, var(--ink));
+  --line: color-mix(in srgb, var(--cream) 20%, transparent);
+  --topbar: color-mix(in srgb, var(--ink) 90%, var(--coral));
+  --accent-text: var(--coral);
+  --sky: color-mix(in srgb, var(--ink) 92%, var(--teal));
+  --sky-glow: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--ink) 70%, var(--teal)) 0%, var(--ink) 65%);
+  --ocean: color-mix(in srgb, var(--teal) 60%, var(--ink));
+  --land: color-mix(in srgb, var(--sage) 65%, var(--ink));
+  --border: color-mix(in srgb, var(--cream) 40%, var(--ink));
+  --atmosphere: color-mix(in srgb, var(--teal) 55%, var(--ink));
+  --field-bg: color-mix(in srgb, var(--ink) 92%, var(--cream));
+  --error-bg: color-mix(in srgb, var(--coral) 30%, var(--ink));
+  --error-text: var(--cream);
   --stars:
     radial-gradient(1.5px 1.5px at 12% 18%, #fff9, transparent),
     radial-gradient(1px 1px at 32% 72%, #fff8, transparent),
     radial-gradient(1.5px 1.5px at 58% 12%, #fffa, transparent),
     radial-gradient(1px 1px at 76% 44%, #fff7, transparent),
     radial-gradient(1.5px 1.5px at 88% 82%, #fff9, transparent),
-    radial-gradient(1px 1px at 22% 90%, #fff6, transparent),
-    radial-gradient(1px 1px at 66% 64%, #fff7, transparent),
-    radial-gradient(1.5px 1.5px at 44% 38%, #fff5, transparent);
+    radial-gradient(1px 1px at 66% 64%, #fff7, transparent);
 }
 
 /* Theme switch animation: the new theme spreads out in a circle from the
@@ -137,14 +123,38 @@
 html, body { margin: 0; }
 
 body {
-  font-family: var(--hand);
-  background: var(--wood);
-  color: var(--cream);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--bg);
+  color: var(--text);
   min-height: 100vh;
 }
 
-button { font-family: inherit; cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; }
+
+button { font-family: var(--display); cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 2px;
+}
+/* Plain text links get a rounded ring; buttons keep their own shape. */
+p a:focus-visible, .empty a:focus-visible { border-radius: 4px; }
+
+/* ---------- Chunky buttons (shared) ---------- */
+.chunky {
+  --face: var(--coral);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--face);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s;
+}
+.chunky:hover { background: color-mix(in srgb, var(--face) 85%, #fff); }
+.chunky:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.chunky:disabled { opacity: 0.55; cursor: default; transform: none; box-shadow: 0 4px 0 var(--ink); }
 
 /* ---------- Top bar ---------- */
 .topbar {
@@ -153,28 +163,48 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   align-items: center;
   gap: 16px;
   padding: 0 16px;
-  background: var(--wood);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  background: var(--topbar);
+  border-bottom: 2px solid var(--line);
   position: relative;
   z-index: 20;
 }
 .brand {
-  font-family: var(--marker);
+  font-family: var(--display);
+  font-weight: 700;
   font-size: 22px;
-  color: var(--gold);
+  color: var(--text);
   text-decoration: none;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Little radio-wave mark before the name. */
+.brand::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--coral) 0 4px, transparent 5px),
+    radial-gradient(circle, transparent 0 7px, var(--mustard) 7.5px 9px, transparent 9.5px),
+    radial-gradient(circle, transparent 0 10.5px, var(--teal) 11px 12.5px, transparent 13px);
+  flex: none;
 }
 .nav { display: flex; gap: 4px; }
 .nav a {
-  color: var(--cream);
+  color: var(--text);
   text-decoration: none;
-  font-size: 20px;
-  padding: 4px 12px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 18px;
+  padding: 4px 14px;
   border-radius: 999px;
+  border: 2px solid transparent;
+  transition: background-color 0.15s;
 }
-.nav a:hover { background: rgba(255, 255, 255, 0.08); }
-.nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); }
+.nav a:hover { background: color-mix(in srgb, var(--mustard) 35%, transparent); }
+.nav a[aria-current="page"] { background: var(--mustard); border-color: var(--ink); color: var(--ink); }
 
 .user { margin-left: auto; position: relative; }
 .user-btn {
@@ -182,24 +212,25 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   align-items: center;
   gap: 8px;
   background: none;
-  border: 0;
-  color: #fff;
-  font-size: 26px;
-  padding: 4px 8px;
-  border-radius: 10px;
+  border: 2px solid transparent;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
-.user-btn:hover { background: rgba(255, 255, 255, 0.08); }
-.user-btn svg { width: 30px; height: 30px; fill: #fff; }
+.user-btn:hover { background: color-mix(in srgb, var(--mustard) 35%, transparent); }
+.user-btn svg { width: 26px; height: 26px; fill: currentColor; }
 
-/* ---------- User menu (sketch 3) ---------- */
+/* ---------- User menu ---------- */
 .user-menu {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
   width: min(320px, calc(100vw - 32px));
-  background: var(--wood);
-  border: 2px solid var(--gold);
-  border-radius: 14px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
   padding: 8px;
   box-shadow: var(--shadow);
 }
@@ -211,31 +242,33 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   gap: 12px;
   background: none;
   border: 0;
-  color: var(--gold);
-  font-size: 26px;
+  color: var(--text);
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 17px;
   text-align: left;
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
 }
-.menu-item:hover { background: rgba(255, 255, 255, 0.08); }
+.menu-item:hover { background: color-mix(in srgb, var(--mustard) 30%, transparent); }
 .menu-item svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex: none;
   fill: none;
-  stroke: var(--gold);
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.menu-item svg .solid { fill: var(--gold); stroke: none; }
+.menu-item svg .solid { fill: currentColor; stroke: none; }
 .menu-item.appearance { cursor: default; }
 .menu-item.appearance:hover { background: none; }
 .theme-switch {
   display: flex;
   gap: 2px;
   padding: 3px;
-  border: 2px solid var(--gold);
+  border: 2px solid var(--line);
   border-radius: 999px;
 }
 .theme-switch button {
@@ -244,11 +277,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   border: 0;
   border-radius: 999px;
   padding: 4px 9px;
+  color: var(--text);
 }
-.theme-switch button svg { width: 22px; height: 22px; }
-.theme-switch button:hover { background: rgba(255, 255, 255, 0.1); }
-.theme-switch button[aria-pressed="true"] { background: var(--gold); }
-.theme-switch button[aria-pressed="true"] svg { stroke: var(--wood-dark); }
+.theme-switch button svg { width: 20px; height: 20px; }
+.theme-switch button:hover { background: color-mix(in srgb, var(--mustard) 30%, transparent); }
+.theme-switch button[aria-pressed="true"] { background: var(--mustard); color: var(--ink); }
+.theme-switch button[aria-pressed="true"] svg { stroke: var(--ink); }
 .user-btn span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .menu-account {
@@ -256,62 +290,103 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   flex-direction: column;
   padding: 6px 12px 10px;
   margin-bottom: 4px;
-  border-bottom: 1px solid rgba(216, 152, 30, 0.35);
+  border-bottom: 2px dashed var(--line);
 }
-.menu-account-label { font-size: 16px; color: var(--cream); opacity: 0.75; }
+.menu-account-label { font-size: 14px; color: var(--muted); }
 .menu-account-email {
-  font-size: 22px;
-  color: var(--gold-soft);
+  font-size: 17px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .menu-item.account-login {
   margin-bottom: 4px;
-  border: 2px solid var(--gold);
-  color: var(--gold-soft);
+  background: var(--coral);
+  color: var(--ink);
+  border: 2px solid var(--ink);
 }
-.menu-item.logout { border-top: 1px solid rgba(216, 152, 30, 0.35); margin-top: 4px; padding-top: 10px; }
+.menu-item.logout { border-top: 2px dashed var(--line); margin-top: 4px; padding-top: 10px; border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
 
-/* ---------- Globe page layout (sketch 1) ---------- */
+/* ---------- Globe page layout ---------- */
 .globe-layout {
   display: grid;
-  grid-template-columns: minmax(220px, 38%) 1fr;
+  grid-template-columns: minmax(220px, 32%) 1fr;
   height: calc(100vh - 64px);
 }
 
-.wood-texture {
-  background:
-    radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.08), transparent 55%),
-    radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.25), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 7px),
-    linear-gradient(135deg, var(--wood-light), var(--wood) 55%, var(--wood-light));
-}
-
+/* Left panel: a little passport booklet lying on the desk. */
 .passport-cover {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 40px 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
   text-decoration: none;
-  color: var(--cover-ink);
-  box-shadow: inset -12px 0 20px rgba(0, 0, 0, 0.35);
+  color: var(--cream);
   background:
-    radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.08), transparent 55%),
-    radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.25), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 7px),
-    linear-gradient(135deg, var(--wood-light), var(--wood) 55%, var(--wood-light));
+    radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--coral) 25%, transparent), transparent 45%),
+    var(--bg);
+  border-right: 2px solid var(--line);
 }
+.passport-cover::before {
+  /* the booklet */
+  content: "";
+  position: absolute;
+  width: min(78%, 300px);
+  aspect-ratio: 5 / 7;
+  border-radius: 14px 22px 22px 14px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 25%, transparent) 0 10px, transparent 10px),
+    var(--cover);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 8px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: transform 0.2s ease;
+}
+.passport-cover > * { position: relative; }
 .cover-title {
-  font-family: var(--marker);
-  font-size: clamp(44px, 6.5vw, 108px);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  transition: transform 0.2s;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(26px, 3.2vw, 40px);
+  letter-spacing: 0.12em;
+  color: var(--cream);
+  transition: transform 0.2s ease;
 }
-.cover-count { font-size: 22px; opacity: 0.85; }
-.cover-hint { margin-top: auto; font-size: 22px; color: var(--gold); }
-.passport-cover:hover .cover-title { transform: translateX(4px); }
+/* A gold globe emblem between the title and the count. */
+.cover-title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 14px auto 6px;
+  border-radius: 50%;
+  border: 3px solid var(--mustard);
+  background:
+    linear-gradient(var(--mustard), var(--mustard)) center / 3px 100% no-repeat,
+    linear-gradient(var(--mustard), var(--mustard)) center / 100% 3px no-repeat;
+  box-shadow: inset 0 0 0 9px var(--cover), inset 0 0 0 12px var(--mustard);
+}
+.cover-count {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cream);
+  max-width: min(70%, 230px);
+  text-align: center;
+}
+.cover-hint {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--mustard);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 14px;
+}
+.passport-cover:hover::before { transform: rotate(-2deg) translateY(-3px); }
+.passport-cover:hover .cover-title { transform: translateY(-2px); }
 
 .map-area { position: relative; background: var(--sky); overflow: hidden; }
 #map { position: absolute; inset: 0; background-color: var(--sky); background-image: var(--stars), var(--sky-glow); }
@@ -321,282 +396,333 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  background: var(--hint-bg);
-  color: var(--hint-text);
-  padding: 6px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  padding: 6px 18px;
   border-radius: 999px;
-  font-size: 18px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 16px;
   pointer-events: none;
   white-space: nowrap;
 }
+/* MapLibre's zoom buttons, rounded to match. */
+.maplibregl-ctrl-group { border-radius: var(--radius-sm) !important; border: 2px solid var(--ink); box-shadow: var(--shadow-sm) !important; overflow: hidden; }
 
-/* ---------- Station card ("LOCATION" box in sketch 1) ---------- */
+/* ---------- Now playing: a little pocket radio ---------- */
 .station-card {
   position: absolute;
-  top: 24px;
-  right: 24px;
-  width: 300px;
-  background: var(--card-edge);
-  border-radius: 10px;
-  padding: 0 8px 8px;
-  box-shadow: var(--shadow);
+  top: 20px;
+  right: 20px;
+  width: 320px;
+  background: var(--coral);
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  padding: 0 10px 10px;
+  box-shadow: 0 6px 0 var(--ink), var(--shadow);
   z-index: 5;
+  color: var(--ink);
+  /* The radio is cream in both themes, so pin the light-theme text tones. */
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--cream));
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+/* Carrying handle on top. */
+.station-card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 90px;
+  height: 18px;
+  transform: translateX(-50%);
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: none;
 }
 .card-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 4px;
-  color: #fff;
-  font-family: var(--marker);
-  font-size: 20px;
-  letter-spacing: 0.06em;
+  padding: 10px 6px 8px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .card-head #cardLocation { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live-dot {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex: none;
   border-radius: 50%;
-  background: #8a1a1a;
+  background: color-mix(in srgb, var(--ink) 35%, var(--coral));
+  border: 2px solid var(--ink);
 }
-.live-dot.on { background: #e02424; animation: pulse 1.2s ease-in-out infinite; }
+.live-dot.on { background: var(--mustard); animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 36, 36, 0.6); }
-  50% { box-shadow: 0 0 0 6px rgba(224, 36, 36, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mustard) 70%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
 }
 .card-close {
   margin-left: auto;
-  background: none;
-  border: 0;
-  color: #fff;
-  font-size: 26px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 20px;
   line-height: 1;
-  padding: 0 4px;
+  padding: 0;
 }
+.card-close:hover { background: var(--mustard); }
 .card-body {
-  background: var(--card);
-  color: var(--card-text);
-  border-radius: 4px;
-  padding: 12px 14px;
+  position: relative;
+  background: var(--cream);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 12px 14px 14px;
 }
-.station-num, .station-name { margin: 0; font-size: 24px; line-height: 1.1; }
-.station-meta { margin: 4px 0 0; font-size: 17px; opacity: 0.8; }
-.station-status { margin: 0 0 6px; font-size: 16px; font-style: italic; opacity: 0.85; }
-.wave { display: block; width: 100%; height: 70px; margin: 8px 0; }
-.card-controls { display: flex; gap: 8px; flex-wrap: wrap; }
-.play-btn {
-  background: var(--btn-bg);
-  color: var(--btn-text);
-  border: 0;
-  border-radius: 999px;
-  padding: 7px 18px;
-  font-size: 18px;
+/* Speaker grille in the top-right corner. */
+.card-body::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 30px;
+  border-radius: 8px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 55%, transparent) 1.6px, transparent 2px) 0 0 / 7px 7px;
+  opacity: 0.6;
 }
-.play-btn:hover { filter: brightness(1.15); }
-.ghost-btn {
-  background: transparent;
-  color: inherit;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-  padding: 5px 14px;
-  font-size: 18px;
-}
-.ghost-btn:hover { background: rgba(255, 255, 255, 0.12); }
-.ghost-btn:disabled { opacity: 0.35; cursor: default; }
 
-.stamp-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+/* Tuning dial */
+.dial {
+  position: relative;
+  height: 26px;
+  margin-right: 56px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mustard) 35%, var(--cream));
+  overflow: hidden;
+}
+.dial-scale {
+  position: absolute;
+  inset: 4px 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 20%) 0 100% / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 50%, transparent) 0 1px, transparent 1px 5%) 0 100% / 100% 55% no-repeat;
+  opacity: 0.7;
+}
+.dial-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--coral);
+  box-shadow: 0 0 0 1px var(--ink);
+  transition: left 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.dial-readout {
+  margin: 4px 0 8px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.station-num { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.station-name { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+.station-meta { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.station-status {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--mustard) 35%, var(--cream));
+  font-size: 14px;
+  font-weight: 600;
+}
+.wave {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin: 8px 0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--teal) 14%, var(--cream));
+}
+.card-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.play-btn { --face: var(--coral); padding: 7px 18px; font-size: 17px; }
+.next-btn { --face: var(--teal); padding: 7px 16px; font-size: 17px; }
+
+.volume { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.volume svg { width: 20px; height: 20px; flex: none; fill: var(--ink); stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.volume input { flex: 1; accent-color: var(--coral); }
+.up-next {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 2px dashed var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.up-next b { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; }
+.stamp-progress { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .stamp-progress-text { flex: 1; }
-.stamp-progress-text p { margin: 0 0 4px; font-size: 16px; }
-.stamp-progress-text .link-btn { color: inherit; font-weight: bold; }
-.bar { height: 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
-.bar-fill { height: 100%; width: 0; background: var(--gold-soft); transition: width 0.25s linear; }
+.stamp-progress-text p { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+.stamp-progress-text .link-btn { color: inherit; font-weight: 700; text-decoration: underline; }
+.bar { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, var(--cream)); border: 2px solid var(--ink); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--mustard); transition: width 0.25s linear; }
 
 .mini-stamp { position: relative; width: 58px; height: 58px; flex: none; }
 .mini-stamp .stamp-wrap {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) scale(0.3);
+  transform: translate(-50%, -50%) scale(0.36) rotate(-6deg);
 }
-.mini-stamp.locked .stamp-wrap { filter: grayscale(1) opacity(0.45); }
-.mini-stamp.pop .stamp-wrap { animation: pop 0.6s ease-out; }
-@keyframes pop {
-  0% { transform: translate(-50%, -50%) scale(0.3); }
-  45% { transform: translate(-50%, -50%) scale(0.45) rotate(-8deg); }
-  100% { transform: translate(-50%, -50%) scale(0.3); }
+.mini-stamp.locked .stamp-wrap { filter: grayscale(1); opacity: 0.35; }
+/* Earned just now: the stamp thuds down onto the card. */
+.mini-stamp.pop .stamp-wrap { animation: mini-press 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+@keyframes mini-press {
+  0% { transform: translate(-50%, -50%) scale(0.7) rotate(-14deg); opacity: 0; }
+  60% { transform: translate(-50%, -50%) scale(0.33) rotate(-5deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.36) rotate(-6deg); }
 }
 
-/* ---------- Stamps (sketch 2) ---------- */
-.stamp-wrap { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+/* ---------- Stamps: rubber ink on paper ---------- */
+.ink-coral { --stamp: color-mix(in srgb, var(--coral) 55%, var(--ink)); }
+.ink-teal { --stamp: color-mix(in srgb, var(--teal) 55%, var(--ink)); }
+.ink-mustard { --stamp: color-mix(in srgb, var(--mustard) 40%, var(--ink)); }
+.ink-ink { --stamp: var(--ink); }
 
-.stamp .face {
-  position: relative;
+.stamp-wrap { transform-origin: center; }
+.stamp {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  color: var(--ink, #111);
-  font-size: 23px;
-  line-height: 1.05;
-}
-.stamp .label { position: relative; z-index: 1; display: flex; flex-direction: column; }
-.stamp .label.long { font-size: 18px; }
-.stamp .label.xlong { font-size: 14px; }
-.stamp.perf.pat-band .label.long { font-size: 22px; }
-.stamp.perf.pat-band .label.xlong { font-size: 17px; }
-
-/* Round, soft-edged (Tokyo) */
-.stamp.circle .face {
-  width: 124px;
-  height: 124px;
-  border-radius: 50%;
-  border: 2px solid #f4ebe8;
-  background: radial-gradient(circle, var(--c) 30%, color-mix(in srgb, var(--c) 55%, #fff) 62%, #fff 74%);
-}
-
-/* Perforated postage stamp (Kyushu, Berlin) */
-.stamp.perf {
-  padding: 9px;
-  background: #fff;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle 5px at center, #0000 95%, #000) -7px -7px / 14px 14px;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle 5px at center, #0000 95%, #000) -7px -7px / 14px 14px;
-}
-.stamp.perf .face { width: 150px; min-height: 120px; padding: 10px; background-color: var(--c); }
-
-.stamp.perf.pat-blossom .face {
-  min-height: 160px;
-  align-items: flex-end;
-  padding-bottom: 14px;
-  background-image:
-    radial-gradient(circle at 18% 16%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 80% 20%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 46% 38%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 15% 70%, #d9708f 0 5px, transparent 6px),
-    radial-gradient(circle at 84% 64%, #d9708f 0 5px, transparent 6px);
-}
-.stamp.perf.pat-band .face {
-  width: 210px;
-  min-height: 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  background: #fff;
-}
-.stamp.perf.pat-band .label { flex-direction: row; gap: 4px; justify-content: flex-start; font-size: 28px; }
-.stamp.perf.pat-band .face::after {
-  content: "";
-  height: 30px;
-  border-radius: 6px;
-  background: var(--c);
-}
-
-/* Oval with a scribbled blob (Juneau) */
-.stamp.oval .face {
-  width: 184px;
-  height: 112px;
-  border-radius: 50%;
-  background: #fff;
-}
-.stamp.oval .face::before {
-  content: "";
-  position: absolute;
-  inset: 12px 16px;
-  background: var(--c);
-  border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
-}
-
-/* Tall oval with a leaf/lens (Cancún) */
-.stamp.tall .face {
-  width: 86px;
-  height: 172px;
-  border-radius: 50%;
-  background: #fff;
-}
-.stamp.tall .face::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 12px;
-  bottom: 12px;
-  width: 24px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: var(--c);
-}
-.stamp.tall .face::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 48px;
-  height: 56px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--c);
-}
-.stamp.tall .label {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 19px;
-  flex-direction: row;
   gap: 2px;
+  color: var(--stamp);
+  border: 3px solid var(--stamp);
+  /* Inner ring, like a real rubber stamp. */
+  box-shadow: inset 0 0 0 3px var(--paper, var(--cream)), inset 0 0 0 4.5px var(--stamp);
+  background: color-mix(in srgb, var(--stamp) 6%, transparent);
+  text-align: center;
+  font-family: var(--display);
+  text-transform: uppercase;
+  opacity: 0.92;
+  /* Slightly uneven ink. */
+  -webkit-mask: radial-gradient(circle at 30% 20%, #000 60%, #000c 100%);
+  mask: radial-gradient(circle at 30% 20%, #000 60%, #000c 100%);
+}
+.stamp.round { width: 132px; height: 132px; border-radius: 50%; padding: 14px; }
+.stamp.rect { width: 172px; min-height: 104px; border-radius: 10px; padding: 12px 14px; }
+.stamp-top, .stamp-date {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.stamp-top::before, .stamp-top::after { content: " \2605 "; font-size: 8px; vertical-align: 2px; } /* little stars */
+.stamp .label {
+  /* --len is the longest word's length (set in common.js). */
+  font-size: clamp(11px, calc(150px / var(--len, 6)), 22px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  overflow-wrap: break-word;
+}
+.stamp.rect .label { font-size: clamp(11px, calc(215px / var(--len, 6)), 22px); }
+.stamp-date {
+  padding-top: 3px;
+  border-top: 1.5px dashed var(--stamp);
 }
 
 /* ---------- Passport page ---------- */
-.passport-main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+.passport-main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 40px; }
 .passport-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
-.passport-head h1 { font-family: var(--marker); font-weight: normal; color: var(--gold); font-size: 40px; margin: 0; }
-.passport-head p { margin: 4px 0 0; font-size: 20px; }
+.passport-head h1 { font-size: 36px; margin: 0; }
+.passport-head p { margin: 2px 0 0; font-size: 16px; color: var(--muted); font-weight: 600; }
 
-.tabs { display: flex; gap: 6px; }
+.tabs { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .tab {
   background: transparent;
-  color: var(--cream);
-  border: 2px solid var(--gold);
+  color: var(--text);
+  border: 2px solid transparent;
   border-radius: 999px;
-  padding: 4px 16px;
-  font-size: 19px;
+  padding: 5px 18px;
+  font-weight: 500;
+  font-size: 16px;
 }
-.tab[aria-pressed="true"] { background: var(--gold); color: var(--wood-dark); }
+.tab:hover { background: color-mix(in srgb, var(--mustard) 30%, transparent); }
+.tab[aria-pressed="true"] { background: var(--mustard); color: var(--ink); border-color: var(--ink); }
 
+/* The open passport: deep teal cover peeking around two cream pages. */
 .book {
+  --paper: color-mix(in srgb, var(--cream) 70%, #fff);
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 20% 30%, rgba(255, 255, 255, 0.07), transparent 55%),
-    radial-gradient(ellipse at 80% 75%, rgba(255, 255, 255, 0.05), transparent 55%),
-    linear-gradient(135deg, var(--wood-light), var(--wood) 50%, var(--wood-light));
-}
-.book::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 48px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.3), transparent);
-  pointer-events: none;
+  padding: 10px;
+  border-radius: 22px;
+  background: var(--cover);
+  border: 2px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink), var(--shadow);
 }
 .book[hidden] { display: none; }
-.page { position: relative; min-height: 600px; }
+.page {
+  position: relative;
+  min-height: 600px;
+  color: var(--ink);
+  overflow: hidden;
+  background:
+    /* faint security-print waves */
+    repeating-radial-gradient(circle at 50% 120%, transparent 0 14px, color-mix(in srgb, var(--teal) 10%, transparent) 14px 15px),
+    var(--paper);
+}
+.page-left { border-radius: 14px 4px 4px 14px; box-shadow: inset -14px 0 18px -14px color-mix(in srgb, var(--ink) 35%, transparent); }
+.page-right { border-radius: 4px 14px 14px 4px; box-shadow: inset 14px 0 18px -14px color-mix(in srgb, var(--ink) 35%, transparent); }
+/* Stitched gutter down the middle. */
+.book::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 50%;
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  pointer-events: none;
+}
+/* Running header and page number on each page. */
+.page::before {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  right: 18px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--ink) 60%, var(--paper));
+}
+.page-left::before { content: "PASSPORT \00b7  WANDER FREQUENCY"; }
+.page-right::before { content: "VISAS \00b7  STAMPS"; text-align: right; }
 
 .page .stamp-wrap {
   position: absolute;
@@ -604,22 +730,54 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   transform: scale(calc(var(--s, 1) * var(--h, 1))) rotate(var(--rot, 0deg));
   transition: transform 0.15s;
 }
-.page .stamp-wrap:hover { --h: 1.06; z-index: 2; }
+.page .stamp-wrap:hover { --h: 1.05; z-index: 2; }
 
-.empty { text-align: center; font-size: 22px; padding: 60px 16px; }
-.empty a { color: var(--gold-soft); }
+/* New since your last visit: pressed onto the page one by one. */
+.stamp-wrap.pressed .stamp { animation: stamp-press 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2) var(--delay, 0s) both; }
+@keyframes stamp-press {
+  0% { transform: scale(1.7) translateY(-12px); opacity: 0; }
+  60% { transform: scale(0.94); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.92; }
+}
+
+.empty {
+  max-width: 460px;
+  margin: 30px auto;
+  text-align: center;
+  font-size: 18px;
+  padding: 36px 24px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.empty a { color: var(--text); font-weight: 700; text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
 
 .passport-foot {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-top: 16px;
-  font-size: 19px;
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 600;
 }
-.pager { display: flex; align-items: center; gap: 10px; }
+.pager { display: flex; align-items: center; gap: 12px; }
 .pager[hidden] { display: none; }
+.ghost-btn {
+  min-width: 42px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 17px;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.ghost-btn:hover { background: color-mix(in srgb, var(--mustard) 35%, var(--surface)); }
+.ghost-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.ghost-btn:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: 0 3px 0 var(--ink); }
 
 /* ---------- Toast ---------- */
 .toast {
@@ -628,12 +786,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   bottom: 24px;
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
-  background: #241204;
+  background: var(--ink);
   color: var(--cream);
-  border: 2px solid var(--gold);
-  border-radius: 12px;
-  padding: 10px 18px;
-  font-size: 20px;
+  border: 2px solid var(--mustard);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 17px;
   box-shadow: var(--shadow);
   z-index: 100;
 }
@@ -646,20 +806,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   justify-content: center;
   padding: 32px 16px;
   background:
-    radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.08), transparent 55%),
-    radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.25), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 7px),
-    linear-gradient(135deg, var(--wood-light), var(--wood) 55%, var(--wood-light));
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--coral) 22%, transparent), transparent 40%),
+    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--teal) 25%, transparent), transparent 45%),
+    var(--bg);
 }
 .auth-card {
   width: min(420px, 100%);
-  background: var(--paper);
-  color: var(--paper-text);
-  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius);
   padding: 24px 28px 22px;
   box-shadow: var(--shadow);
-  border: 2px dashed var(--field-border);
-  outline: 8px solid var(--paper);
+  border: 2px solid var(--ink);
 }
 .auth-tabs {
   display: grid;
@@ -667,84 +825,132 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-soft); out
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   margin-bottom: 18px;
 }
 .auth-tab {
-  border: 0;
+  border: 2px solid transparent;
   border-radius: 999px;
   padding: 6px 0;
   background: none;
-  color: var(--paper-text);
-  font-size: 20px;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 17px;
 }
-.auth-tab[aria-pressed="true"] { background: var(--gold); color: var(--wood-dark); }
-.auth-card h1 {
-  font-family: var(--marker);
-  font-weight: normal;
-  font-size: 34px;
-  margin: 0;
-  color: var(--paper-text);
-}
-.auth-sub { margin: 2px 0 18px; font-size: 19px; color: var(--paper-muted); }
-.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-size: 19px; }
+.auth-tab[aria-pressed="true"] { background: var(--mustard); color: var(--ink); border-color: var(--ink); }
+.auth-card h1 { font-size: 30px; margin: 0; }
+.auth-sub { margin: 2px 0 18px; font-size: 16px; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-size: 15px; font-weight: 700; }
 .field input {
   font: inherit;
-  font-size: 20px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 2px solid var(--field-border);
+  font-weight: 400;
+  font-size: 17px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
   background: var(--field-bg);
-  color: var(--paper-text);
+  color: var(--text);
 }
-.field input:focus { outline: 3px solid var(--gold-soft); outline-offset: 1px; border-color: var(--gold); }
-.field-hint { margin: -8px 0 12px; font-size: 16px; color: var(--paper-muted); }
+.field input:focus { outline: 3px solid var(--mustard); outline-offset: 1px; border-color: var(--ink); }
+.field-hint { margin: -8px 0 12px; font-size: 14px; color: var(--muted); }
 .form-error {
   margin: 0 0 14px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--error-bg);
   color: var(--error-text);
-  font-size: 18px;
+  font-size: 15px;
 }
 .auth-submit {
   width: 100%;
-  border: 0;
+  border: 2px solid var(--ink);
   border-radius: 999px;
   padding: 10px 0;
-  font-size: 22px;
-  background: var(--submit-bg);
-  color: var(--submit-text);
+  font-size: 19px;
+  font-weight: 600;
+  background: var(--coral);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
-.auth-submit:hover { filter: brightness(1.15); }
+.auth-submit:hover { background: color-mix(in srgb, var(--coral) 85%, #fff); }
+.auth-submit:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .auth-submit:disabled { opacity: 0.6; cursor: progress; }
-.auth-switch { margin: 14px 0 0; text-align: center; font-size: 18px; color: var(--paper-muted); }
+.auth-switch { margin: 14px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
 .link-btn {
   background: none;
   border: 0;
   padding: 0;
+  font-family: inherit;
   font-size: inherit;
-  color: var(--paper-text);
+  font-weight: 700;
+  color: var(--text);
   text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Motion (small and subtle) ---------- */
+/* Pages fade up gently when they load. */
+main { animation: page-in 0.35s ease-out both; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+/* The radio pops up when you tune in. */
+.station-card:not([hidden]) { animation: radio-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+@keyframes radio-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+/* Toasts slide up. */
+.toast:not([hidden]) { animation: toast-in 0.25s ease-out both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.auth-card, .empty { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+
+/* Respect reduced-motion: no movement, just the end state. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .chunky:active, .auth-submit:active, .ghost-btn:active { transform: none; }
+  .passport-cover:hover::before, .passport-cover:hover .cover-title { transform: none; }
 }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
-  .brand { font-size: 17px; }
-  .nav a { font-size: 17px; padding: 4px 8px; }
+  .topbar { gap: 8px; padding: 0 10px; }
+  .brand { font-size: 15px; gap: 6px; }
+  .brand::before { width: 18px; height: 18px; }
+  .nav a { font-size: 15px; padding: 3px 10px; }
+  .user-btn { padding: 4px; }
   .user-btn span { display: none; }
 
   .globe-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .passport-cover { flex-direction: row; align-items: center; gap: 12px; padding: 12px 16px; box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.3); }
-  .cover-title { font-size: 32px; }
-  .cover-count { font-size: 17px; }
-  .cover-hint { margin: 0 0 0 auto; font-size: 18px; }
+  .passport-cover {
+    flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 16px;
+    background: var(--cover); border-right: 0; border-bottom: 2px solid var(--ink);
+  }
+  .passport-cover::before { display: none; }
+  .cover-title { font-size: 20px; }
+  .cover-title::after { display: none; }
+  .cover-count { font-size: 14px; text-align: left; max-width: none; }
+  .cover-hint { margin-left: auto; font-size: 14px; }
 
-  .station-card { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; }
-  .map-hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 32px); }
+  .station-card { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; border-radius: 22px; }
+  .station-card::before { display: none; }
+  .wave { height: 40px; margin: 6px 0; }
+  .dial-readout { margin-bottom: 4px; }
+  .map-hint { white-space: normal; text-align: center; left: 12px; transform: none; width: auto; max-width: calc(100% - 76px); font-size: 14px; }
 
-  .book { grid-template-columns: 1fr; }
-  .book::before { display: none; }
-  .page { min-height: 470px; --s: 0.68; }
-  .page-right { border-top: 2px dashed rgba(0, 0, 0, 0.25); }
+  .book { grid-template-columns: 1fr; gap: 8px; }
+  .book::after { display: none; }
+  .page { min-height: 470px; --s: 0.72; }
+  .page-left, .page-right { border-radius: 14px; box-shadow: none; }
 }

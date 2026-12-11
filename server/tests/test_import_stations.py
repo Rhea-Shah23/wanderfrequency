@@ -31,6 +31,7 @@ def session():
     Base.metadata.create_all(engine)
     with Session(engine) as s:
         yield s
+    engine.dispose()
 
 
 def run_upsert(session, *raw):
@@ -167,3 +168,44 @@ def test_failed_download_does_not_touch_the_database(monkeypatch, tmp_path, data
     with pytest.raises(httpx.ConnectError):
         import_stations.run_import(database_url)
     assert not (tmp_path / "import.db").exists()
+
+
+# ---------- dropping places and filler from genres ----------
+def test_normalize_genres_drops_places_regions_and_filler():
+    places = frozenset({"japan", "jp"})
+    tags = "Jazz, japan, JP, far-east, Music, radio, lofi"
+    assert import_stations.normalize_genres(tags, places) == ["jazz", "lofi"]
+
+
+def test_place_tags_collects_every_country_name_and_code():
+    raws = [make_raw_station(country="Japan", countrycode="JP"),
+            make_raw_station(country=" Brazil ", countrycode=None)]
+    assert import_stations.place_tags(raws) == {"japan", "jp", "brazil"}
+
+
+def test_station_with_only_place_tags_is_kept_with_no_genres():
+    fields = import_stations.to_station_fields(
+        make_raw_station(tags="Germany, de, radio"), frozenset({"germany", "de"})
+    )
+    assert fields is not None and fields["genres"] == []
+
+
+def test_a_country_name_is_dropped_even_on_another_countrys_station(session):
+    # A US station tagged "germany" (e.g. a German-language show) gets no "germany" genre.
+    result = run_upsert(
+        session,
+        make_raw_station(stationuuid="de1", country="Germany", countrycode="DE"),
+        make_raw_station(stationuuid="us1", country="USA", countrycode="US", tags="germany, polka"),
+    )
+    assert result.created == 2
+    us = session.query(Station).filter_by(source_uuid="us1").one()
+    assert us.genres == ["polka"]
+
+
+def test_reimport_replaces_old_place_genres(session):
+    run_upsert(session, make_raw_station(tags="jazz"))
+    station = session.query(Station).one()
+    station.genres = ["jazz", "japan"]  # what an older import stored
+    session.flush()
+    result = run_upsert(session, make_raw_station(tags="jazz, japan", country="Japan"))
+    assert result.updated == 1 and station.genres == ["jazz"]

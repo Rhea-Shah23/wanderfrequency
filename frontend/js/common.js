@@ -48,17 +48,10 @@ const WF = (() => {
   }
 
   // ---------- how a stamp looks ----------
-  // The countries from the original sketch keep their hand-picked look;
-  // everything else gets a shape and color picked from its name, so it's
-  // always the same for the same country or genre.
-  const SKETCH_LOOKS = {
-    Japan: { shape: "circle", color: "#a83a3a" },
-    Germany: { shape: "perf", color: "#b6ffb0", pattern: "band" },
-    Mexico: { shape: "tall", color: "#1a8a2a" },
-    "The United States Of America": { shape: "oval", color: "#1a5a8c" },
-  };
-  const COLORS = ["#a83a3a", "#c98a12", "#2a9d8f", "#c7352e", "#3a7bd5", "#e8742b",
-                  "#1f8f4e", "#7b4fc9", "#1a5a8c", "#d9561b", "#f9b6d8", "#b5832b"];
+  // Rubber-ink passport stamps: round or rectangular, in one of four inks,
+  // picked from the stamp's name so the same country or genre always looks
+  // the same. Colors live in style.css (.ink-*).
+  const INKS = ["coral", "teal", "mustard", "ink"];
 
   function hash(str) {
     let h = 2166136261;
@@ -96,51 +89,48 @@ const WF = (() => {
 
   function stampLook(kind, value) {
     const label = kind === "genre" ? titleCase(value) : countryName(value);
-    if (kind === "country" && SKETCH_LOOKS[value]) return { label, ...SKETCH_LOOKS[value] };
-
     const h = hash(`${kind}|${value}`);
-    const color = COLORS[(h >>> 3) % COLORS.length];
-    // Long names get the wide banded stamp so the text fits.
-    if (label.length > 16) return { label, shape: "perf", color, pattern: "band" };
-    const shapes = kind === "genre" ? ["circle", "perf", "oval"] : ["circle", "perf", "oval", "tall"];
-    let shape = shapes[h % shapes.length];
-    if (shape === "tall" && label.length > 11) shape = "oval";
-    return { label, shape, color };
+    return {
+      label,
+      kind,
+      // Long names fit better on the wide rectangle.
+      shape: label.length > 12 ? "rect" : (h % 2 ? "round" : "rect"),
+      ink: INKS[(h >>> 3) % INKS.length],
+    };
   }
 
-  // ---------- drawing a stamp ----------
-  function inkFor(hex) {
-    const n = parseInt(hex.replace("#", ""), 16);
-    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return lum < 0.42 ? "#ffffff" : "#111111";
+  // A short stamp date like "08 DEC 2026".
+  function stampDate(value) {
+    const d = new Date(value);
+    if (isNaN(d)) return "";
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
   }
 
-  // Builds <div class="stamp-wrap"><div class="stamp shape"><div class="face"><span class="label">…
-  function stampEl(stamp) {
+  // Builds <div class="stamp-wrap"><div class="stamp round ink-teal">
+  //   <span class="stamp-top">ARRIVED</span><span class="label">Japan</span><span class="stamp-date">…
+  function stampEl(stamp, date) {
     const wrap = document.createElement("div");
     wrap.className = "stamp-wrap";
 
     const el = document.createElement("div");
-    el.className = `stamp ${stamp.shape}` + (stamp.pattern ? ` pat-${stamp.pattern}` : "");
-    el.style.setProperty("--c", stamp.color);
-    // Text sits on white for the banded stamp, and on the stamp color for the rest.
-    el.style.setProperty("--ink", stamp.pattern === "band" ? "#111111" : inkFor(stamp.color));
+    el.className = `stamp ${stamp.shape} ink-${stamp.ink}`;
 
-    const face = document.createElement("div");
-    face.className = "face";
+    const top = document.createElement("span");
+    top.className = "stamp-top";
+    top.textContent = stamp.kind === "genre" ? "Tuned in" : "Arrived";
 
     const label = document.createElement("span");
-    label.className = "label" + (stamp.label.length > 28 ? " xlong" : stamp.label.length > 14 ? " long" : "");
-    const parts = stamp.label.split(", ");
-    parts.forEach((part, i) => {
-      const line = document.createElement("span");
-      line.textContent = i < parts.length - 1 ? part + "," : part;
-      label.append(line);
-    });
+    label.className = "label";
+    label.textContent = stamp.label;
+    // CSS sizes the text from its longest word so names never break mid-word.
+    const longest = Math.max(...stamp.label.split(/\s+/).map((w) => w.length));
+    label.style.setProperty("--len", String(Math.max(4, longest)));
 
-    face.append(label);
-    el.append(face);
+    const when = document.createElement("span");
+    when.className = "stamp-date";
+    when.textContent = date ? stampDate(date) : "Wander Frequency";
+
+    el.append(top, label, when);
     wrap.append(el);
     return wrap;
   }
@@ -189,6 +179,22 @@ const WF = (() => {
   }
 
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  // A CSS variable as a plain "rgba(r, g, b, a)" color. MapLibre can't parse
+  // color-mix() or var(), so paint one pixel and read it back.
+  const colorCanvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  function cssColor(name) {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    colorCanvas.clearRect(0, 0, 1, 1);
+    colorCanvas.fillStyle = resolved;
+    colorCanvas.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = colorCanvas.getImageData(0, 0, 1, 1).data;
+    return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+  }
 
   // ---------- user menu (sketch 3) ----------
   const ICONS = {
@@ -345,14 +351,14 @@ const WF = (() => {
           menu.append(menuButton(item.label, item.icon, "logout", async () => {
             close();
             const ok = await logout();
-            toast(ok ? "Logged out" : "Couldn't log out. Check your connection and try again.");
+            toast(ok ? "Logged out. Safe travels!" : "Couldn't log out. Check your connection and try again.");
           }));
           return;
         }
 
         menu.append(menuButton(item.label, item.icon, "", () => {
           close();
-          toast(`${item.label} — coming soon`);
+          toast(`${item.label} is still being built. Check back soon!`);
         }));
       });
     }
@@ -383,7 +389,7 @@ const WF = (() => {
   document.addEventListener("DOMContentLoaded", initUserMenu);
 
   return {
-    getStamps, loadStamps, hasStamp, earnStamps, stampLook, stampEl, hash, countryName,
+    getStamps, loadStamps, hasStamp, earnStamps, stampLook, stampEl, hash, countryName, cssColor,
     toast, getTheme, cssVar,
     loadUser, logout, flashWelcome, loginUrl, currentUser: () => currentUser,
   };

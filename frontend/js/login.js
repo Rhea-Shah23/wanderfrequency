@@ -24,7 +24,7 @@
   const TEXT = {
     login: {
       title: "Welcome back",
-      sub: "Log in to keep your passport stamps.",
+      sub: "Log back in to pick up your passport.",
       button: "Log in",
       busy: "Logging in…",
       switchText: "New here? ",
@@ -32,7 +32,7 @@
     },
     signup: {
       title: "Get your passport",
-      sub: "Make an account to save every station you collect.",
+      sub: "Make an account and start collecting stamps.",
       button: "Sign up",
       busy: "Making your account…",
       switchText: "Already have an account? ",
@@ -92,7 +92,7 @@
     if (res.status === 404 || res.status === 405 || res.status === 501) {
       return "Login only works when the site runs through the FastAPI server (see frontend/README.md).";
     }
-    return "Something went wrong on the server. Try again in a moment.";
+    return "Our radio tower hiccuped. Try again in a moment.";
   }
 
   form.addEventListener("submit", async (e) => {

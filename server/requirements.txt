@@ -12,3 +12,4 @@ httpx==0.28.1               # HTTP client for Radio Browser; also used by FastAP
 
 # --- Testing ---
 pytest==9.2.0
+pytest-cov==7.1.0           # line coverage; CI fails under 70% (design doc's server target)

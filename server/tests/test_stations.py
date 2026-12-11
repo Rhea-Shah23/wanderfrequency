@@ -258,3 +258,14 @@ def test_null_country_and_genres_normalized(
     assert len(stations) == 1
     assert stations[0]["country"] == expected_country
     assert stations[0]["genres"] == expected_genres
+
+
+def test_points_are_gzipped_when_the_browser_accepts_it(client, db_session):
+    db_session.add_all([
+        make_station(source_uuid=f"gz-{i}", name=f"Gzip Station {i}") for i in range(50)
+    ])
+    db_session.commit()
+    response = client.get("/api/stations/points", headers={"Accept-Encoding": "gzip"})
+    assert response.status_code == 200
+    assert response.headers["content-encoding"] == "gzip"
+    assert len(response.json()["stations"]) == 50

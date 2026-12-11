@@ -4,6 +4,8 @@
 // Stations: GET /api/stations/points (falls back to DEMO_STATIONS from data.js).
 // Stream URL: GET /api/stations/{id} for the station you pick.
 // Stamps: POST /api/stamps after LISTEN_SECONDS of actual sound.
+// Next station: GET /api/recommend (falls back to a random unplayed station).
+// Dead streams: POST /api/stations/{id}/report-failure so the server can check them.
 
 (function () {
   // Add ?fast to the URL to earn stamps after 5s instead of 30s (handy for demos).
@@ -36,16 +38,18 @@
   let level = 0;            // waveform loudness, eases between 0 and 1
   let pin = null;           // red map pin
   let startTimer = null;
-  const played = new Set();
+  const played = new Set();   // station ids heard this session (sent to /api/recommend)
+  let suggestion = null;      // the suggested next station, shown on the card
+  let lastFailed = false;     // the current station's stream failed to start
 
   // ---------- map ----------
   // All map colors come from CSS variables, so light/dark are defined in one place (style.css).
   function mapColors() {
     return {
-      ocean: WF.cssVar("--ocean"),
-      land: WF.cssVar("--land"),
-      border: WF.cssVar("--border"),
-      atmosphere: WF.cssVar("--atmosphere"),
+      ocean: WF.cssColor("--ocean"),
+      land: WF.cssColor("--land"),
+      border: WF.cssColor("--border"),
+      atmosphere: WF.cssColor("--atmosphere"),
     };
   }
 
@@ -86,6 +90,13 @@
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
+  // Filter for the single-station highlight layers (selected, suggested).
+  // Clusters have no id, so without the "has point_count" check, ["get","id"] == null
+  // would match every cluster whenever nothing is selected.
+  function onlyStation(id) {
+    return ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], id ?? null]];
+  }
+
   function toGeoJSON(list) {
     return {
       type: "FeatureCollection",
@@ -98,14 +109,20 @@
   }
 
   // ---------- stations ----------
+  let demoReason = "";
   async function fetchStations() {
     try {
       const res = await fetch("/api/stations/points");
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.stations) && data.stations.length) return data.stations;
+        demoReason = "Practice stations for now · real ones arrive after the station import";
+      } else {
+        demoReason = `The airwaves are quiet right now (error ${res.status}) · showing practice stations`;
       }
-    } catch (e) { /* no API: fall through to demo stations */ }
+    } catch (e) {
+      demoReason = "The airwaves are quiet right now · showing practice stations";
+    }
     demoMode = true;
     return DEMO_STATIONS;
   }
@@ -114,7 +131,7 @@
     stations = list;
     const source = map.getSource && map.getSource("stations");
     if (source) source.setData(toGeoJSON(stations));
-    if (demoMode) $("mapHint").textContent = "Demo stations · real ones appear once the station import has run";
+    if (demoMode) $("mapHint").textContent = demoReason;
   });
 
   map.on("load", () => {
@@ -126,33 +143,58 @@
       clusterMaxZoom: 4,
     });
 
+    // Illustrated look: soft mustard glow under every station, little glowing
+    // dots, plump coral clusters. Colors come from the CSS palette.
+    const ink = WF.cssColor("--ink");
+    const cream = WF.cssColor("--cream");
+    map.addLayer({
+      id: "glow", type: "circle", source: "stations",
+      paint: {
+        "circle-color": WF.cssColor("--mustard"),
+        "circle-opacity": 0.45,
+        "circle-blur": 1,
+        "circle-radius": ["case", ["has", "point_count"],
+          ["step", ["get", "point_count"], 18, 10, 22, 100, 26, 1000, 30], 11],
+      },
+    });
     map.addLayer({
       id: "clusters", type: "circle", source: "stations", filter: ["has", "point_count"],
       paint: {
-        "circle-color": "#f0c35a",
-        "circle-opacity": 0.9,
-        "circle-stroke-color": "#241204",
-        "circle-stroke-width": 1.5,
-        "circle-radius": ["step", ["get", "point_count"], 10, 10, 14, 100, 18, 1000, 22],
+        "circle-color": WF.cssColor("--coral"),
+        "circle-stroke-color": ink,
+        "circle-stroke-width": 2,
+        "circle-radius": ["step", ["get", "point_count"], 9, 10, 12, 100, 15, 1000, 18],
       },
     });
     map.addLayer({
       id: "points", type: "circle", source: "stations", filter: ["!", ["has", "point_count"]],
       paint: {
-        "circle-color": "#ffd25a",
-        "circle-radius": 6,
-        "circle-stroke-color": "#241204",
+        "circle-color": WF.cssColor("--mustard"),
+        "circle-radius": 5,
+        "circle-stroke-color": ink,
         "circle-stroke-width": 1.5,
       },
     });
     map.addLayer({
       id: "selected", type: "circle", source: "stations",
-      filter: ["==", ["get", "id"], current ? current.id : null],
+      filter: onlyStation(current ? current.id : null),
       paint: {
-        "circle-color": "#e02424",
-        "circle-radius": 9,
-        "circle-stroke-color": "#ffffff",
-        "circle-stroke-width": 2,
+        "circle-color": WF.cssColor("--coral"),
+        "circle-radius": 8,
+        "circle-stroke-color": cream,
+        "circle-stroke-width": 3,
+      },
+    });
+
+    // Ring around the suggested next station.
+    map.addLayer({
+      id: "suggested", type: "circle", source: "stations",
+      filter: onlyStation(suggestion ? suggestion.id : null),
+      paint: {
+        "circle-color": "rgba(0,0,0,0)",
+        "circle-radius": 11,
+        "circle-stroke-color": WF.cssColor("--teal"),
+        "circle-stroke-width": 3,
       },
     });
 
@@ -219,27 +261,30 @@
     current = station;
     listened = 0;
     earnState = "idle";
+    lastFailed = false;
     cancelRetry();
     played.add(station.id);
     setStatus("");
+    showSuggestion(null);
 
     const country = countryOf(station);
     const genres = (station.genres || []).slice(0, 3).join(" · ");
     $("cardLocation").textContent = country ? WF.countryName(country) : "Somewhere";
     $("cardLocation").title = country;
     $("cardNum").textContent = `Station #${station.id}`;
+    showDial(station);
     $("cardName").textContent = station.name;
     $("cardMeta").textContent = [
       genres,
-      kmAway > 50 ? `closest station, ${Math.round(kmAway).toLocaleString()} km away` : "",
+      kmAway > 50 ? `nearest signal, ${Math.round(kmAway).toLocaleString()} km away` : "",
     ].filter(Boolean).join(" · ");
 
     renderMiniStamp(false);
     updateProgress();
 
-    if (map.getLayer("selected")) map.setFilter("selected", ["==", ["get", "id"], station.id]);
+    if (map.getLayer("selected")) map.setFilter("selected", onlyStation(station.id));
     if (pin) pin.remove();
-    pin = new maplibregl.Marker({ color: "#b51d1d" }).setLngLat([station.longitude, station.latitude]).addTo(map);
+    pin = new maplibregl.Marker({ color: WF.cssColor("--coral") }).setLngLat([station.longitude, station.latitude]).addTo(map);
     map.flyTo({ center: [station.longitude, station.latitude], zoom: Math.max(map.getZoom(), 2.4), duration: 1400 });
 
     card.hidden = false;
@@ -252,6 +297,7 @@
       if (token === selectToken) streamUrl = url;
     });
 
+    loadSuggestion(station, token);
     if (keepPlaying) play();
   }
 
@@ -266,10 +312,21 @@
     }
   }
 
+  // The tuning dial is decoration: its needle sits at the station's longitude
+  // and the readout shows the coordinates you've tuned to.
+  function showDial(station) {
+    const pct = ((station.longitude + 180) / 360) * 100;
+    $("dialNeedle").style.left = `${Math.min(97, Math.max(3, pct))}%`;
+    const lat = `${Math.abs(station.latitude).toFixed(1)}°${station.latitude >= 0 ? "N" : "S"}`;
+    const lng = `${Math.abs(station.longitude).toFixed(1)}°${station.longitude >= 0 ? "E" : "W"}`;
+    $("dialReadout").textContent = `${lat} · ${lng}`;
+  }
+
   function renderMiniStamp(pop) {
     const country = countryOf(current);
     if (!country) { miniStamp.replaceChildren(); return; }
-    miniStamp.replaceChildren(WF.stampEl(WF.stampLook("country", country)));
+    const owned = WF.getStamps().find((st) => st.kind === "country" && st.value === country);
+    miniStamp.replaceChildren(WF.stampEl(WF.stampLook("country", country), owned && owned.earned_at));
     miniStamp.classList.toggle("locked", !WF.hasStamp("country", country));
     miniStamp.classList.remove("pop");
     if (pop) {
@@ -285,7 +342,8 @@
     current = null;
     $("mapHint").hidden = false;
     if (pin) { pin.remove(); pin = null; }
-    if (map.getLayer("selected")) map.setFilter("selected", ["==", ["get", "id"], null]);
+    if (map.getLayer("selected")) map.setFilter("selected", onlyStation(null));
+    showSuggestion(null);
   }
 
   function setStatus(msg) {
@@ -308,14 +366,14 @@
       stampText.textContent = audible
         ? `Log in to keep stamps · ${left}s`
         : paused
-          ? `Paused · log in to keep stamps · ${left}s left`
-          : "Log in to collect stamps (you can still listen)";
+          ? `Paused · log in to keep stamps · ${left}s to go`
+          : "Log in to collect stamps (listening is free!)";
     } else {
       stampText.textContent = audible
-        ? `Keep listening… ${left}s to collect this station's stamps`
+        ? `Keep listening… ${left}s to your stamp`
         : paused
-          ? `Paused · ${left}s left to collect this station's stamps`
-          : `Listen for ${LISTEN_SECONDS}s to collect this station's stamps`;
+          ? `Paused · ${left}s to your stamp`
+          : `Listen for ${LISTEN_SECONDS}s to earn a stamp`;
     }
   }
 
@@ -350,6 +408,7 @@
     audible = on;
     if (on) lastTick = performance.now();
     $("liveDot").classList.toggle("on", on);
+    card.classList.toggle("playing", on); // styling hook only
     updateProgress();
   }
 
@@ -361,7 +420,7 @@
   });
   audio.addEventListener("waiting", () => {
     if (!wantPlay) return;
-    setStatus("Buffering…");
+    setStatus("Finding the signal…");
     setAudible(false);
   });
   audio.addEventListener("error", () => { if (wantPlay) failed(); });
@@ -378,7 +437,7 @@
 
     if (!streamUrl) {
       // Demo station: pretend it's playing.
-      setStatus(demoMode ? "Demo station · no real audio" : "");
+      setStatus(demoMode ? "Practice station · pretend audio" : "");
       if (!demoMode) return failed();
       setAudible(true);
       return;
@@ -400,14 +459,36 @@
     clearTimeout(startTimer);
     audio.pause();
     detach(); // live radio: start fresh next time instead of replaying old buffer
-    playBtn.innerHTML = "&#9654; Play";
+    playBtn.innerHTML = "&#9654; Tune in";
     setAudible(false);
   }
 
   function failed() {
     stop();
-    setStatus("This station isn't responding. Try Next station.");
+    lastFailed = true;
+    setStatus(suggestion
+      ? `This station is out of range, try another! Wander on to ${suggestion.name}.`
+      : "This station is out of range, try another!");
+    reportFailure(current);
   }
+
+  // Tell the server, which checks the stream itself and hides it after repeated failures.
+  function reportFailure(station) {
+    if (!station || demoMode || station.id < 0) return;
+    fetch(`/api/stations/${station.id}/report-failure`, { method: "POST" }).catch(() => {});
+  }
+
+  // ---------- volume ----------
+  const volume = $("volume");
+  try {
+    const saved = parseFloat(localStorage.getItem("wf_volume"));
+    if (saved >= 0 && saved <= 1) volume.value = String(saved);
+  } catch (e) { /* storage blocked: keep default */ }
+  audio.volume = parseFloat(volume.value);
+  volume.addEventListener("input", () => {
+    audio.volume = parseFloat(volume.value);
+    try { localStorage.setItem("wf_volume", volume.value); } catch (e) { /* ignore */ }
+  });
 
   // ---------- stamps ----------
   // If saving fails (server error, flaky Wi-Fi), the listening progress is kept
@@ -449,7 +530,7 @@
 
     if (demoMode || current.id < 0) {
       earnState = "done";
-      stampText.textContent = "Demo station · stamps save once real stations are loaded";
+      stampText.textContent = "Practice station · real stamps need real stations";
       return;
     }
     const stationId = current.id;
@@ -465,33 +546,75 @@
     earnState = "done";
     if (!result.ok) {
       stampText.textContent = "Log in to keep stamps";
-      WF.toast("Log in to save stamps to your passport");
+      WF.toast("Log in and your stamps will stick around");
       return;
     }
 
     const fresh = result.newStamps;
     if (!fresh.length) {
-      stampText.textContent = "You already have this station's stamps";
+      stampText.textContent = "Already in your passport";
       return;
     }
-    stampText.textContent = "Stamped! ✓";
+    stampText.textContent = "Stamped! Into the passport it goes";
     renderMiniStamp(true);
     const countryStamp = fresh.find((s) => s.kind === "country");
     const genreCount = fresh.filter((s) => s.kind === "genre").length;
     const parts = [];
     if (countryStamp) parts.push(countryStamp.value);
     if (genreCount) parts.push(`${genreCount} genre${genreCount === 1 ? "" : "s"}`);
-    WF.toast(`New stamp${fresh.length === 1 ? "" : "s"}! ${parts.join(" + ")} added to your passport`);
+    WF.toast(`New stamp${fresh.length === 1 ? "" : "s"}! ${parts.join(" + ")} pressed into your passport`);
+  }
+
+  // ---------- suggested next station ----------
+  // Offline fallback (demo stations, or the API is down): a random unplayed station.
+  function localSuggestion(station) {
+    let pool = stations.filter((s) => !played.has(s.id) && s.id !== station.id);
+    if (!pool.length) pool = stations.filter((s) => s.id !== station.id);
+    if (!pool.length) return null;
+    return { ...pool[Math.floor(Math.random() * pool.length)], reason: "" };
+  }
+
+  async function fetchSuggestion(station) {
+    if (demoMode || station.id < 0) return localSuggestion(station);
+    const params = new URLSearchParams({ station_id: station.id });
+    [...played].slice(-200).forEach((id) => params.append("played", id));
+    try {
+      const res = await fetch(`/api/recommend?${params}`, { credentials: "same-origin" });
+      if (res.status === 204) return null; // no other live station
+      if (res.ok) return await res.json();
+    } catch (e) { /* network error: fall back below */ }
+    return localSuggestion(station);
+  }
+
+  async function loadSuggestion(station, token) {
+    const next = await fetchSuggestion(station);
+    if (token !== selectToken) return; // you've moved on to another station
+    showSuggestion(next);
+    if (lastFailed && next) setStatus(`This station is out of range, try another! Wander on to ${next.name}.`);
+  }
+
+  function showSuggestion(next) {
+    suggestion = next;
+    const el = $("upNext");
+    if (next) {
+      const where = next.country ? WF.countryName(next.country) : "somewhere new";
+      el.replaceChildren("Next stop: ", Object.assign(document.createElement("b"), { textContent: next.name }),
+        ` · ${where}` + (next.reason ? ` · ${next.reason}` : ""));
+    }
+    el.hidden = !next;
+    if (map.getLayer && map.getLayer("suggested")) {
+      map.setFilter("suggested", onlyStation(next ? next.id : null));
+    }
   }
 
   function nextStation() {
-    // Stand-in for GET /api/recommend: random station that hasn't been played yet.
-    let pool = stations.filter((s) => !played.has(s.id) && s !== current);
-    if (!pool.length) {
-      played.clear();
-      pool = stations.filter((s) => s !== current);
-    }
-    if (pool.length) selectStation(pool[Math.floor(Math.random() * pool.length)]);
+    if (!current) return;
+    const next = suggestion || localSuggestion(current);
+    if (!next) { WF.toast("No other stations in range right now"); return; }
+    // After a failed stream, "Next" means "play something that works".
+    const autoplay = lastFailed;
+    selectStation(stations.find((s) => s.id === next.id) || next);
+    if (autoplay && !wantPlay) play();
   }
 
   playBtn.addEventListener("click", () => (wantPlay ? stop() : play()));
@@ -512,21 +635,34 @@
   }
   window.addEventListener("resize", sizeCanvas);
 
+  // Wave colors come from the palette (the radio is cream in both themes).
+  const waveColors = {};
+  function readWaveColors() {
+    waveColors.line = WF.cssColor("--coral");
+    waveColors.base = WF.cssColor("--wave-base");
+  }
+  readWaveColors();
+
+  // With reduced motion the wave is drawn once, standing still.
+  const stillWave = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   function drawWave(t) {
+    if (stillWave.matches) t = 0;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     const mid = h / 2;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = "rgba(216,152,30,0.55)";
+    ctx.strokeStyle = waveColors.base;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, mid);
     ctx.lineTo(w, mid);
     ctx.stroke();
 
-    ctx.strokeStyle = "#d8981e";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = waveColors.line;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = "round";
     ctx.beginPath();
     for (let x = 0; x <= w; x += 3) {
       const jitter = ((Math.sin(x * 12.9898 + Math.floor(t / 90)) * 43758.5453) % 1) * 0.6;

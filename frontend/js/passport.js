@@ -10,6 +10,18 @@
   let spread = 0;
   let ready = false; // true once we know who's logged in and have their stamps
 
+  // Stamps earned since your last visit get the "stamp pressed" animation once.
+  // Display only: the newest earned_at seen is remembered in this browser.
+  const SEEN_KEY = "wf_passport_seen";
+  let seenBefore = null;
+  function lastSeen() {
+    try { return localStorage.getItem(SEEN_KEY) || ""; } catch (e) { return ""; }
+  }
+  function markSeen(stamps) {
+    const newest = stamps.reduce((max, s) => (s.earned_at > max ? s.earned_at : max), "");
+    try { if (newest) localStorage.setItem(SEEN_KEY, newest); } catch (e) { /* ignore */ }
+  }
+
   function showEmpty(parts) {
     const el = $("emptyMsg");
     el.replaceChildren(...parts);
@@ -34,21 +46,24 @@
 
     if (!user) {
       $("passportStats").textContent = "";
-      showEmpty([link("Log in", WF.loginUrl()), " to see your passport and start collecting stamps."]);
+      showEmpty([link("Log in", WF.loginUrl()), " to open your passport and start collecting."]);
       return;
     }
 
     $("passportStats").textContent =
       `${countries.length} countr${countries.length === 1 ? "y" : "ies"} · ${genres.length} genre${genres.length === 1 ? "" : "s"}`;
 
+    if (seenBefore === null) seenBefore = lastSeen();
+    markSeen(all);
+
     const list = view === "places" ? countries : genres;
     if (!all.length) {
-      showEmpty(["No stamps yet. ", link("Head to the globe", "index.html"),
-        " and listen to a station for 30 seconds to earn your first one."]);
+      showEmpty(["Your passport's still blank. ", link("Go wander", "index.html"),
+        " and listen to a station for 30 seconds to earn your first stamp."]);
       return;
     }
     if (!list.length) {
-      showEmpty([view === "places" ? "No country stamps yet." : "No genre stamps yet."]);
+      showEmpty([view === "places" ? "No places yet. Every country you tune into lands here." : "No genres yet. Every sound you tune into lands here."]);
       return;
     }
 
@@ -72,7 +87,11 @@
       const col = (Math.floor(slot / 3) + row) % 2; // zig-zag down the page
       const h = WF.hash(`${stamp.kind}|${stamp.value}`);
 
-      const el = WF.stampEl(WF.stampLook(stamp.kind, stamp.value));
+      const el = WF.stampEl(WF.stampLook(stamp.kind, stamp.value), stamp.earned_at);
+      if (stamp.earned_at > seenBefore) {
+        el.classList.add("pressed");
+        el.style.setProperty("--delay", `${0.25 + i * 0.12}s`);
+      }
       // >>> keeps these unsigned so the jitter never pushes a stamp off the page.
       el.style.left = `${10 + col * 44 + ((h % 7) - 3)}%`;
       el.style.top = `${9 + row * 29 + ((h >>> 4) % 5)}%`;

@@ -1,8 +1,9 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Generator
+from typing import Annotated
 
 from fastapi import Depends, FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -10,8 +11,9 @@ from sqlalchemy.orm import Session
 
 from app import models  # noqa: F401  (registers the tables on Base)
 from app.auth import router as auth_router
-from app.db import Base, SessionLocal, engine
+from app.db import Base, engine, get_db
 from app.models import Station
+from app.recommend import router as recommend_router
 from app.stamps import router as stamps_router
 from app.stations import router as stations_router
 
@@ -27,9 +29,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Wander Frequency API", lifespan=lifespan)
+# The globe loads every station's point at once (about 3.7 MB of JSON for ~20k
+# stations); gzip cuts that several-fold. Small responses are left alone.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(auth_router)
 app.include_router(stamps_router)
 app.include_router(stations_router)
+app.include_router(recommend_router)
 
 
 # ---------------------------------------------------------------------------
@@ -37,14 +43,8 @@ app.include_router(stations_router)
 # ---------------------------------------------------------------------------
 
 
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
+# get_db lives in app.db so every router shares one dependency; tests override
+# it once. Re-exported here because tests/test_stations.py imports it from main.
 DB = Annotated[Session, Depends(get_db)]
 
 
